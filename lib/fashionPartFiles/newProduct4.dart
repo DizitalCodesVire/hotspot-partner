@@ -47,7 +47,7 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
 
 // SIZES
   List<String> availableSizes = ['S', 'M', 'L', 'XL'];
-  List<String> selectedSizes = ['S', 'M', 'L', 'XL'];
+  List<String> selectedSizes = [];
 
 // PRODUCT VARIANTS
   List<Map<String, dynamic>> productData = [
@@ -175,15 +175,20 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
         if (!mounted) return;
 
         setState(() {
-          // API mein variants available hain tabhi update karo
+          // API mein variants available hain update karo
           if (fetchedVariants.isNotEmpty) {
             productData = fetchedVariants;
 
             availableColors = fetchedColors;
             selectedColors = List<String>.from(fetchedColors);
 
-            availableSizes = fetchedSizes;
-            selectedSizes = List<String>.from(fetchedSizes);
+            final List<String> apiSizes = List<String>.from(
+              apiData['sizes'] ?? [],
+            );
+
+            if (apiSizes.isNotEmpty) {
+              availableSizes = apiSizes;
+            }
           } else {
             // API empty hai toh existing size aur colour options
             debugPrint('No saved variants found. Keeping existing table data.');
@@ -254,7 +259,7 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
           : [];
 
       final List<String> sizes =
-      List<String>.from(selectedSizes);
+      List<String>.from(availableSizes);
 
       // Table data ko API format mein convert karna
       final List<Map<String, dynamic>> variants =
@@ -323,13 +328,13 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
           );
 
           // API SIZES
-          availableSizes = List<String>.from(
+          final List<String> apiSizes = List<String>.from(
             apiData['sizes'] ?? [],
           );
 
-          selectedSizes = List<String>.from(
-            apiData['sizes'] ?? [],
-          );
+          if (apiSizes.isNotEmpty) {
+            availableSizes = apiSizes;
+          }
 
           // API PRODUCT VARIANTS
           productData = List<Map<String, dynamic>>.from(
@@ -647,7 +652,7 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
             ),
             SizedBox(width: s(5)),
             Text(
-              '(${selectedSizes.length}/6 Selected)',
+              '(${selectedSizes.length}/${availableSizes.length} Selected)',
               style: TextStyle(
                 fontSize: s(14),
                 fontWeight: FontWeight.w400,
@@ -716,8 +721,18 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
 
   // PRODUCT TABLE
   Widget buildProductTable() {
-    List<Map<String, dynamic>> visibleData =
-    showAll ? productData : productData.take(5).toList();
+    final List<Map<String, dynamic>> filteredData =
+    selectedSizes.isEmpty
+        ? productData
+        : productData.where((item) {
+      return selectedSizes.contains(
+        item['size']?.toString() ?? '',
+      );
+    }).toList();
+
+    // Show All / Show Less
+    final List<Map<String, dynamic>> visibleData =
+    showAll ? filteredData : filteredData.take(5).toList();
 
     return Container(
       width: double.infinity,
@@ -811,7 +826,7 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
                     }).toList(),
                   )
 
-                // API DATA
+                // FILTERED API DATA
                 else
                   ...visibleData.map((item) {
                     final Color dotColor = getColorFromName(
@@ -847,16 +862,24 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
                               Flexible(
                                 child: Text(
                                   item['colour']?.toString() ?? '',
-                                  style: TextStyle(fontSize: s(11)),
+                                  style: TextStyle(
+                                    fontSize: s(11),
+                                  ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        buildTableCell(item['size']?.toString() ?? ''),
-                        buildTableCell(item['sku']?.toString() ?? ''),
-                        buildTableCell(item['stock']?.toString() ?? '0'),
+                        buildTableCell(
+                          item['size']?.toString() ?? '',
+                        ),
+                        buildTableCell(
+                          item['sku']?.toString() ?? '',
+                        ),
+                        buildTableCell(
+                          item['stock']?.toString() ?? '0',
+                        ),
                       ],
                     );
                   }),
@@ -864,7 +887,8 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
             ),
           ),
 
-          if (productData.length > 5)
+          // SHOW ALL / SHOW LESS
+          if (filteredData.length > 5)
             GestureDetector(
               onTap: () {
                 setState(() {
@@ -873,10 +897,12 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
               },
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: v(7)),
+                padding: EdgeInsets.symmetric(
+                  vertical: v(7),
+                ),
                 alignment: Alignment.center,
                 child: Text(
-                  showAll ? 'View Less' : 'View All',
+                  showAll ? 'Show Less' : 'Show All',
                   style: TextStyle(
                     color: primaryOrange,
                     fontSize: s(14),
