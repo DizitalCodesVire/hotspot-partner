@@ -470,7 +470,9 @@ class _NewProductSevenScreenState extends State<NewProductSevenScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => const NewProductEightScreen(),
+              builder: (context) => NewProductEightScreen(
+                productId: widget.productId,
+              ),
             ),
           );
         }

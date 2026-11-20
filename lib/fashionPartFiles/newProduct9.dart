@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+import '../user_provider.dart';
 
 class NewProductNineScreen extends StatefulWidget {
   final VoidCallback? onBack;
   final VoidCallback? onSubmit;
   final VoidCallback? onSaveDraft;
 
+  final String productId;
+
   const NewProductNineScreen({
     super.key,
+    required this.productId,
     this.onBack,
     this.onSubmit,
     this.onSaveDraft,
@@ -34,29 +41,84 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
   double v(double value) =>
       value * (screenHeight / 890).clamp(0.80, 1.20).toDouble();
 
-  final String title = 'Floral Midi Dress';
-  final String category = 'Women';
-  final String subCategory = 'Western';
+  String get title =>
+      productData['product_name']?.toString() ?? '';
 
-  final double mrp = 2999;
-  final double selling = 1499;
+  String get gender =>
+      productData['gender']?.toString() ??
+          productData['gender_name']?.toString() ??
+          productData['category_name']?.toString() ??
+          productData['category']?.toString() ??
+          '';
 
-  final List<String> images = [
-    "assets/images/oneProduct.png",
-    "assets/images/oneProduct.png",
-    "assets/images/oneProduct.png",
-    "assets/images/oneProduct.png",
-  ];
+  String get subCategory =>
+      productData['subcategory_name']?.toString() ??
+          productData['subcategory']?.toString() ??
+          '';
 
-  final List<Color> colors = const [
-    Color(0xFFF4B6B6),
-    Color(0xFF9DBB9D),
-    Color(0xFFD9A3A3),
-    Color(0xFFD8B8A0),
-    Color(0xFF9E9E9E),
-  ];
+  double get mrp =>
+      double.tryParse(productData['mrp']?.toString() ?? '') ?? 0;
 
-  final List<String> sizes = const ['M', 'XL', 'XXL'];
+  double get selling =>
+      double.tryParse(productData['selling_price']?.toString() ?? '') ?? 0;
+
+  List<String> get images =>
+      context.watch<UserProvider>().productImages;
+
+  List<Map<String, dynamic>> get variants {
+    try {
+      final raw = productData['product_variants'];
+
+      if (raw == null) return [];
+
+      final decoded = raw is String ? jsonDecode(raw) : raw;
+
+      if (decoded is List) {
+        return decoded
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('VARIANTS PARSE ERROR: $e');
+    }
+
+    return [];
+  }
+
+  List<String> get colors {
+    return variants
+        .map((item) => item['colour']?.toString() ?? '')
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList();
+  }
+
+  List<String> get sizes {
+    return variants
+        .map((item) => item['size']?.toString() ?? '')
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList();
+  }
+
+  Color getVariantColor(String colorName) {
+    switch (colorName.toLowerCase()) {
+      case 'black':
+        return Colors.black;
+      case 'white':
+        return Colors.white;
+      case 'blue':
+        return Colors.blue;
+      case 'red':
+        return Colors.red;
+      case 'green':
+        return Colors.green;
+      case 'yellow':
+        return Colors.yellow;
+      default:
+        return Colors.grey;
+    }
+  }
 
   final List<String> checklist = const [
     'Images Added (10)',
@@ -80,6 +142,100 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
       return ((mrp - selling) / mrp * 100).round();
     }
     return 0;
+  }
+
+  int get productStepStatus =>
+      int.tryParse(
+        productData['product_step_status']?.toString() ?? '',
+      ) ?? 0;
+
+  bool isSubmitting = false;
+  Map<String, dynamic> productData = {};
+
+  Future<void> submitProduct() async {
+    if (isSubmitting) return;
+
+    final userProvider = context.read<UserProvider>();
+
+    final int? partnerId = int.tryParse(userProvider.profileId.toString());
+
+    final int? productIdValue = int.tryParse(widget.productId);
+
+    final String token = userProvider.bearerToken ?? '';
+
+    if (partnerId == null || productIdValue == null || token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Partner ID, Product ID or Token missing')),
+      );
+      return;
+    }
+
+    setState(() => isSubmitting = true);
+
+    try {
+      final response = await http.post(
+        Uri.parse(
+          'https://dizitalcodes.com/api/v1/fashion/product-final-submit',
+        ),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'partner_id': partnerId,
+          'product_id': productIdValue,
+        }),
+      );
+
+      debugPrint('FINAL SUBMIT STATUS: ${response.statusCode}');
+      debugPrint('FINAL SUBMIT RESPONSE: ${response.body}');
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200 &&
+          responseData['success'] == true) {
+        final Map<String, dynamic> data =
+        Map<String, dynamic>.from(responseData['data'] ?? {});
+
+        context.read<UserProvider>().setFinalProductData(data);
+
+        setState(() {
+          productData = data;
+          selectedThumb = 0;
+          selectedColor = 0;
+          selectedSize = 0;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              responseData['message'] ?? 'Product submitted successfully',
+            ),
+          ),
+        );
+
+        widget.onSubmit?.call();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              responseData['message'] ?? 'Product submission failed',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('FINAL SUBMIT ERROR: $e');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Something went wrong: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isSubmitting = false);
+      }
+    }
   }
 
   // ---------- Section Heading ----------
@@ -201,13 +357,10 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
     );
   }
 
-  String? imageAt(int index) =>
-      index < images.length ? images[index] : null;
+  String? imageAt(int index) => index < images.length ? images[index] : null;
 
   Widget buildImageSection() {
-    final thumbCount =
-    images.isEmpty ? 3 : (images.length < 3 ? images.length : 3);
-
+    final thumbCount = images.isEmpty ? 1 : (images.length < 3 ? images.length : 3);
     return SizedBox(
       width: s(100),
       child: Column(
@@ -280,7 +433,7 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
               width: s(20),
               height: s(20),
               decoration: BoxDecoration(
-                color: colors[i],
+                color: getVariantColor(colors[i]),
                 borderRadius: BorderRadius.circular(s(5)),
               ),
             ),
@@ -358,24 +511,29 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
           SizedBox(height: v(10)),
           Row(
             children: [
-              Text(
-                category,
-                style: TextStyle(
-                  fontSize: s(14),
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey,
+              Flexible(
+                child: Text(
+                  gender,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: s(14),
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
-              SizedBox(width: s(5)),
-              Container(
-                width: s(5),
-                height: s(5),
-                decoration: const BoxDecoration(
-                  color: Colors.grey,
-                  shape: BoxShape.circle,
+              if (gender.isNotEmpty && subCategory.isNotEmpty) ...[
+                SizedBox(width: s(5)),
+                Container(
+                  width: s(5),
+                  height: s(5),
+                  decoration: const BoxDecoration(
+                    color: Colors.grey,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              SizedBox(width: s(5)),
+                SizedBox(width: s(5)),
+              ],
               Flexible(
                 child: Text(
                   subCategory,
@@ -598,7 +756,7 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
             width: double.infinity,
             height: v(45),
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: isSubmitting ? null : submitProduct,
               style: ElevatedButton.styleFrom(
                 backgroundColor: orange,
                 foregroundColor: Colors.white,
@@ -607,7 +765,9 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
                   borderRadius: BorderRadius.circular(s(10)),
                 ),
               ),
-              child: Text(
+              child: isSubmitting
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : Text(
                 "SUBMIT FOR PREVIEW",
                 style: TextStyle(
                   color: Colors.white,

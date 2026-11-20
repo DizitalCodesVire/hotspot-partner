@@ -10,6 +10,12 @@ class UserProvider extends ChangeNotifier {
   String? mobileNumber;
   String? email;
 
+  // Product images
+  List<String> productImages = [];
+
+  // Final product API response
+  Map<String, dynamic> finalProductData = {};
+
   void setUserData({
     required String signupId,
     required String profileId,
@@ -24,6 +30,8 @@ class UserProvider extends ChangeNotifier {
     this.ownerName = ownerName;
     this.mobileNumber = mobileNumber;
     this.email = email;
+
+    clearProductData();
     productId = null;
 
     notifyListeners();
@@ -32,6 +40,36 @@ class UserProvider extends ChangeNotifier {
   void setProductId(String id) {
     productId = id;
     notifyListeners();
+  }
+
+  // Images ki list update karne ke liye
+  void setProductImages(List<String> images) {
+    productImages = List<String>.from(images);
+    notifyListeners();
+  }
+
+  // Final API response save karne ke liye
+  void setFinalProductData(Map<String, dynamic> data) {
+    finalProductData = Map<String, dynamic>.from(data);
+
+    final primaryImage = data['primary_image'];
+    final multipleImages = data['multiple_images'];
+
+    productImages = [
+      if (primaryImage != null &&
+          primaryImage.toString().isNotEmpty)
+        primaryImage.toString(),
+
+      if (multipleImages is List)
+        ...multipleImages.map((image) => image.toString()),
+    ];
+
+    notifyListeners();
+  }
+
+  void clearProductData() {
+    productImages = [];
+    finalProductData = {};
   }
 
   void clearUserData() {
@@ -43,6 +81,8 @@ class UserProvider extends ChangeNotifier {
     ownerName = null;
     mobileNumber = null;
     email = null;
+
+    clearProductData();
 
     notifyListeners();
   }
@@ -57,7 +97,9 @@ class UserProvider extends ChangeNotifier {
     this.bearerToken = bearerToken;
     this.mobileNumber = mobileNumber;
     this.ownerName = ownerName;
+
     productId = null;
+    clearProductData();
 
     notifyListeners();
   }

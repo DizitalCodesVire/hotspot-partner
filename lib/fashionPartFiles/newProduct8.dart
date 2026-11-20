@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'newProduct9.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+import '../user_provider.dart';
 
 class NewProductEightScreen extends StatefulWidget {
   final VoidCallback? onBack;
   final VoidCallback? onNext;
+  final String productId;
 
   const NewProductEightScreen({
     super.key,
     this.onBack,
     this.onNext,
+    required this.productId,
   });
 
   @override
@@ -38,6 +44,9 @@ class _NewProductEightScreenState
   final TextEditingController widthController = TextEditingController();
   final TextEditingController heightController = TextEditingController();
   final TextEditingController pinCodeController = TextEditingController();
+
+  List<String> serviceablePinCodes = [];
+  bool isSaving = false;
 
   // ---------------- Dispatch Time ----------------
   final List<String> dispatchTimes = [
@@ -354,22 +363,34 @@ class _NewProductEightScreenState
           width: s(61),
           child: ElevatedButton(
             onPressed: () {
-              if (pinCodeController.text.length != 6) {
+              final pinCode = pinCodeController.text.trim();
+
+              if (pinCode.length != 6) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text(
-                      'Please enter a valid 6 digit pin code',
-                    ),
+                    content: Text('Please enter a valid 6 digit pin code'),
                   ),
                 );
                 return;
               }
 
+              if (serviceablePinCodes.contains(pinCode)) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Pin code already added'),
+                  ),
+                );
+                return;
+              }
+
+              setState(() {
+                serviceablePinCodes.add(pinCode);
+                pinCodeController.clear();
+              });
+
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text(
-                    'Pin code entered successfully',
-                  ),
+                  content: Text('Pin code added successfully'),
                 ),
               );
             },
@@ -463,6 +484,144 @@ class _NewProductEightScreenState
     );
   }
 
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+      ),
+    );
+  }
+
+  Future<void> saveDeliveryReturn() async {
+    final userProvider = context.read<UserProvider>();
+
+    final String? partnerId = userProvider.profileId;
+    final String? token = userProvider.bearerToken;
+
+    final int? partnerIdValue = int.tryParse(partnerId ?? '');
+    final int? productIdValue = int.tryParse(widget.productId);
+
+    if (partnerIdValue == null) {
+      showMessage('Partner ID not found. Please login again.');
+      return;
+    }
+
+    if (token == null || token.isEmpty) {
+      showMessage('Authentication token not found.');
+      return;
+    }
+
+    if (productIdValue == null) {
+      showMessage('Invalid Product ID.');
+      return;
+    }
+
+    if (weightController.text.trim().isEmpty ||
+        lengthController.text.trim().isEmpty ||
+        widthController.text.trim().isEmpty ||
+        heightController.text.trim().isEmpty) {
+      showMessage('Please enter all package details.');
+      return;
+    }
+
+    if (selectedDispatchTime == null) {
+      showMessage('Please select dispatch time.');
+      return;
+    }
+
+    if (serviceablePinCodes.isEmpty) {
+      showMessage('Please add at least one serviceable pin code.');
+      return;
+    }
+
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      final requestBody = {
+        'partner_id': partnerIdValue,
+        'product_id': productIdValue,
+        'weight': double.tryParse(weightController.text.trim()) ?? 0,
+        'product_length':
+        double.tryParse(lengthController.text.trim()) ?? 0,
+        'width': double.tryParse(widthController.text.trim()) ?? 0,
+        'product_height':
+        double.tryParse(heightController.text.trim()) ?? 0,
+        'dispatch_time': selectedDispatchTime,
+        'fulfillment_mode': selectedFulfilment,
+        'serviceable_pin_codes': serviceablePinCodes,
+        'return_eligible': returnEligible,
+        'exchange_eligible': exchangeEligible,
+        'return_window': returnWindow ? 7 : 0,
+        'seven_day_return': sevenDayReturn,
+      };
+
+      debugPrint(
+        'DELIVERY RETURN REQUEST: ${jsonEncode(requestBody)}',
+      );
+
+      final response = await http.post(
+        Uri.parse(
+          'https://dizitalcodes.com/api/v1/fashion/product-delivery-return',
+        ),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(requestBody),
+      );
+
+      debugPrint('DELIVERY RETURN STATUS: ${response.statusCode}');
+      debugPrint('DELIVERY RETURN RESPONSE: ${response.body}');
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300 &&
+          responseData['success'] == true) {
+        debugPrint('DELIVERY RETURN SAVED SUCCESSFULLY');
+
+        if (!mounted) return;
+
+        showMessage('Delivery and return policy saved successfully.');
+
+        if (widget.onNext != null) {
+          widget.onNext!();
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => NewProductNineScreen(
+                productId: widget.productId,
+              )
+            ),
+          );
+        }
+      } else {
+        if (!mounted) return;
+
+        showMessage(
+          responseData['message']?.toString() ??
+              'Delivery and return policy saving failed.',
+        );
+      }
+    } catch (e) {
+      debugPrint('DELIVERY RETURN API ERROR: $e');
+
+      if (mounted) {
+        showMessage('Unable to save delivery and return policy.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
+  }
+
   // ---------------- Bottom Buttons ----------------
   Widget buildBottomButtons() {
     return Container(
@@ -506,16 +665,7 @@ class _NewProductEightScreenState
             child: SizedBox(
               height: v(45),
               child: ElevatedButton(
-                onPressed: widget.onNext ??
-                        () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                          const NewProductNineScreen(),
-                        ),
-                      );
-                    },
+                onPressed: isSaving ? null : saveDeliveryReturn,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: orange,
                   foregroundColor: Colors.white,
@@ -524,7 +674,16 @@ class _NewProductEightScreenState
                     borderRadius: BorderRadius.circular(s(10)),
                   ),
                 ),
-                child: Text(
+                child: isSaving
+                    ? SizedBox(
+                  height: s(20),
+                  width: s(20),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+                    : Text(
                   "NEXT",
                   style: TextStyle(
                     color: Colors.white,
