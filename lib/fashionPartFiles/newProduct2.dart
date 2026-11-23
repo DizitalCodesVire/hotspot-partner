@@ -86,17 +86,15 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
   bool isLoadingCategories = false;
   bool isLoadingSubCategories = false;
 
-  List<String> get categoryNames {
-    return categoryData
-        .map((item) => item['category'].toString())
-        .toList();
-  }
+  List<String> get categoryNames =>
+      categoryData
+          .map((item) => item['category'].toString())
+          .toList();
 
-  List<String> get subCategoryNames {
-    return subCategoryData
-        .map((item) => item['sub_category'].toString())
-        .toList();
-  }
+  List<String> get subCategoryNames =>
+      subCategoryData
+          .map((item) => item['sub_category'].toString())
+          .toList();
 
   final List<String> productTypes = [
     'Clothing',
@@ -241,7 +239,7 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
       if (response.statusCode >= 200 &&
           response.statusCode < 300 &&
           responseData['success'] == true) {
-        final List<dynamic> data = responseData['data'];
+        final List<dynamic> data = responseData['data'] ?? [];
 
         if (!mounted) return;
 
@@ -251,12 +249,12 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
               .toList();
         });
       } else {
-        if (!mounted) return;
-
-        showMessage(
-          responseData['message']?.toString() ??
-              'Category loading failed',
-        );
+        if (mounted) {
+          showMessage(
+            responseData['message']?.toString() ??
+                'Category loading failed',
+          );
+        }
       }
     } catch (e) {
       debugPrint('CATEGORY API ERROR: $e');
@@ -313,7 +311,7 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
       if (response.statusCode >= 200 &&
           response.statusCode < 300 &&
           responseData['success'] == true) {
-        final List<dynamic> data = responseData['data'];
+        final List<dynamic> data = responseData['data'] ?? [];
 
         if (!mounted) return;
 
@@ -323,12 +321,12 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
               .toList();
         });
       } else {
-        if (!mounted) return;
-
-        showMessage(
-          responseData['message']?.toString() ??
-              'Subcategory loading failed',
-        );
+        if (mounted) {
+          showMessage(
+            responseData['message']?.toString() ??
+                'Subcategory loading failed',
+          );
+        }
       }
     } catch (e) {
       debugPrint('SUBCATEGORY API ERROR: $e');
@@ -457,6 +455,14 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
           response.statusCode < 300 &&
           responseData['success'] == true) {
         if (!mounted) return;
+        // Save selected Category and Subcategory in Provider
+        userProvider.setSelectedCategoryData(
+          categoryName: selectedCategory!,
+          subcategoryName: selectedSubcategory!,
+        );
+
+        debugPrint('SAVED CATEGORY: ${userProvider.selectedCategoryName}');
+        debugPrint('SAVED SUBCATEGORY: ${userProvider.selectedSubcategoryName}');
 
         showMessage('Basic details saved successfully');
 
@@ -1202,8 +1208,9 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
                             (item) => item['category'].toString() == value,
                       );
 
-                      final int categoryId =
-                      int.parse(selectedItem['id'].toString());
+                      final int categoryId = int.parse(
+                        selectedItem['id'].toString(),
+                      );
 
                       setState(() {
                         selectedCategory = value;
@@ -1223,9 +1230,7 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
                   // SUBCATEGORY
                   productDropdown(
                     label: 'Subcategory',
-                    hint: isLoadingSubCategories
-                        ? 'Loading...'
-                        : 'Select',
+                    hint: isLoadingSubCategories ? 'Loading...' : 'Select',
                     value: selectedSubcategory,
                     items: subCategoryNames,
                     onChanged: (value) {
@@ -1237,8 +1242,9 @@ class _NewProductTwoScreenState extends State<NewProductTwoScreen> {
 
                       setState(() {
                         selectedSubcategory = value;
-                        selectedSubcategoryId =
-                            int.parse(selectedItem['id'].toString());
+                        selectedSubcategoryId = int.parse(
+                          selectedItem['id'].toString(),
+                        );
                       });
                     },
                   ),

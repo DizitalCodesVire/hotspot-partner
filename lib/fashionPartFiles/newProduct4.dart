@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:fashion_partner/user_provider.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
 class NewProductFourScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -37,49 +38,35 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
   double v(double value) =>
       value * (screenHeight / 890).clamp(0.80, 1.20);
 
-  String selectedVariant = 'Colour + Size';
   bool isSaving = false;
   bool isLoadingVariants = false;
 
-// COLOURS
-  List<String> availableColors = ['Black', 'White', 'Blue'];
-  List<String> selectedColors = ['Black', 'White', 'Blue'];
+// PROVIDER BASED VARIANT DATA
+  List<String> get availableColors => context.watch<UserProvider>().availableProductColors;
 
-// SIZES
-  List<String> availableSizes = ['S', 'M', 'L', 'XL'];
-  List<String> selectedSizes = [];
+  List<String> get selectedColors => context.watch<UserProvider>().selectedProductColors;
 
-// PRODUCT VARIANTS
-  List<Map<String, dynamic>> productData = [
-    {
-      'colour': 'Black',
-      'size': 'M',
-      'sku': 'SHIRT-BLK-M',
-      'stock': 20,
-      'price': 799,
-    },
-    {
-      'colour': 'Black',
-      'size': 'L',
-      'sku': 'SHIRT-BLK-L',
-      'stock': 15,
-      'price': 799,
-    },
-    {
-      'colour': 'White',
-      'size': 'M',
-      'sku': 'SHIRT-WHT-M',
-      'stock': 10,
-      'price': 899,
-    },
-    {
-      'colour': 'Blue',
-      'size': 'XL',
-      'sku': 'SHIRT-BLU-XL',
-      'stock': 12,
-      'price': 999,
-    },
+  List<String> get availableSizes => [
+    'XS',
+    'S',
+    'M',
+    'L',
+    'XL',
+    '2XL',
+    '3XL',
+    '4XL',
+    '5XL',
+    '6XL',
+    '7XL',
+    '8XL',
+    '9XL',
+    'Free Size',
   ];
+
+  List<String> get selectedSizes => context.watch<UserProvider>().selectedProductSizes;
+
+  List<Map<String, dynamic>> get productData => context.watch<UserProvider>().productVariants;
+
   bool showAll = false;
 
   @override
@@ -145,56 +132,82 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
           response.statusCode < 300 &&
           responseData['success'] == true) {
 
-        final apiData = responseData['data'];
+        final Map<String, dynamic> apiData =
+        Map<String, dynamic>.from(responseData['data'] ?? {});
 
-        final List<dynamic> variants =
-            apiData['product_variants'] ?? [];
+        final List<dynamic> rawVariants =
+        apiData['product_variants'] is List
+            ? apiData['product_variants']
+            : [];
 
-        final List<Map<String, dynamic>> fetchedVariants =
-        variants.map<Map<String, dynamic>>((item) {
+        // API variants convert into Provider format
+        final List<Map<String, dynamic>> fetchedVariants = rawVariants.map<Map<String, dynamic>>((item) {
           return {
             'colour': item['colour']?.toString() ?? '',
             'size': item['size']?.toString() ?? '',
             'sku': item['sku']?.toString() ?? '',
             'stock': item['stock'] ?? 0,
+            'price': item['price'] ?? 0,
           };
         }).toList();
 
-        final List<String> fetchedColors = fetchedVariants
-            .map((item) => item['colour'].toString())
-            .where((value) => value.isNotEmpty)
-            .toSet()
-            .toList();
+        // Colours API field
+        List<String> fetchedColors = apiData['colours'] is List
+            ? List<String>.from(
+          apiData['colours'].map((e) => e.toString()),
+        )
+            : [];
 
-        final List<String> fetchedSizes = fetchedVariants
-            .map((item) => item['size'].toString())
-            .where((value) => value.isNotEmpty)
-            .toSet()
-            .toList();
+        // Agar colours field empty ho toh variants se derive karo
+        if (fetchedColors.isEmpty) {
+          fetchedColors = fetchedVariants
+              .map((item) => item['colour'].toString())
+              .where((value) => value.isNotEmpty)
+              .toSet()
+              .toList();
+        }
+
+        // Sizes API ke sizes field
+        List<String> fetchedSizes = apiData['sizes'] is List
+            ? List<String>.from(
+          apiData['sizes'].map((e) => e.toString()),
+        )
+            : [];
+
+        // Agar sizes field empty ho toh variants se derive karo
+        if (fetchedSizes.isEmpty) {
+          fetchedSizes = fetchedVariants
+              .map((item) => item['size'].toString())
+              .where((value) => value.isNotEmpty)
+              .toSet()
+              .toList();
+        }
 
         if (!mounted) return;
 
+        // Complete data Provider mein save
+        userProvider.updateSelectedVariants(
+          colors: fetchedColors,
+          sizes: userProvider.selectedProductSizes
+              .where((size) => availableSizes.contains(size))
+              .toList(),
+        );
+
+        userProvider.setSelectedVariantType('colour_size');
+
         setState(() {
-          // API mein variants available hain update karo
-          if (fetchedVariants.isNotEmpty) {
-            productData = fetchedVariants;
-
-            availableColors = fetchedColors;
-            selectedColors = List<String>.from(fetchedColors);
-
-            final List<String> apiSizes = List<String>.from(
-              apiData['sizes'] ?? [],
-            );
-
-            if (apiSizes.isNotEmpty) {
-              availableSizes = apiSizes;
-            }
-          } else {
-            // API empty hai toh existing size aur colour options
-            debugPrint('No saved variants found. Keeping existing table data.');
-          }
+          showAll = false;
         });
-        debugPrint('FETCHED VARIANTS: $productData');
+
+        debugPrint(
+          'PROVIDER COLOURS: ${userProvider.availableProductColors}',
+        );
+        debugPrint(
+          'PROVIDER SIZES: ${userProvider.availableProductSizes}',
+        );
+        debugPrint(
+          'PROVIDER PRODUCT VARIANTS: ${userProvider.productVariants}',
+        );
       } else {
         if (!mounted) return;
 
@@ -242,50 +255,54 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
       return;
     }
 
-    if (productData.isEmpty) {
-      showMessage('Please add product variants.');
+    // Only selected colours
+    final List<String> colours = List<String>.from(userProvider.selectedProductColors);
+
+    // Only selected sizes
+    final List<String> sizes = List<String>.from(userProvider.selectedProductSizes);
+
+    if (colours.isEmpty) {
+      showMessage('Please select at least one colour.');
       return;
     }
+
+    if (sizes.isEmpty) {
+      showMessage('Please select at least one size.');
+      return;
+    }
+
+    // All variants from Provider
+    final List<Map<String, dynamic>> allVariants = userProvider.productVariants;
+
+    // Filter by selected colours AND selected sizes
+    final List<Map<String, dynamic>> variants = allVariants.where((item) {
+      final colour = item['colour']?.toString() ?? '';
+      final size = item['size']?.toString() ?? '';
+
+      return colours.contains(colour) &&
+          sizes.contains(size);
+    })
+        .map((item) {
+      return {
+        'colour': item['colour'],
+        'size': item['size'],
+        'sku': item['sku'],
+        'stock': int.tryParse(item['stock'].toString()) ?? 0,
+        'price': num.tryParse(item['price'].toString()) ?? 0,
+      };
+    })
+        .toList();
 
     setState(() {
       isSaving = true;
     });
 
     try {
-      // Table data se unique colours aur sizes
-      final List<String> colours =
-      selectedVariant == 'Colour + Size'
-          ? List<String>.from(selectedColors)
-          : [];
-
-      final List<String> sizes =
-      List<String>.from(availableSizes);
-
-      // Table data ko API format mein convert karna
-      final List<Map<String, dynamic>> variants =
-      productData.map((item) {
-        final priceText = item['price']
-            .toString()
-            .replaceAll(RegExp(r'[^0-9.]'), '');
-
-        return {
-          'colour': item['colour'],
-          'size': item['size'],
-          'sku': item['sku'],
-          'stock': int.tryParse(item['stock'].toString()) ?? 0,
-          // 'price': num.tryParse(priceText) ?? 0,
-        };
-      }).toList();
-
       final requestBody = {
         'partner_id': partnerIdValue,
         'product_id': productIdValue,
-        'variant_type': selectedVariant == 'Colour + Size'
-            ? 'colour_size'
-            : 'size_only',
-        'colours': selectedVariant == 'Colour + Size'
-            ? colours
-            : [],
+        'variant_type': 'colour_size',
+        'colours': colours,
         'sizes': sizes,
         'product_variants': variants,
       };
@@ -312,37 +329,53 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
       if (response.statusCode >= 200 &&
           response.statusCode < 300 &&
           responseData['success'] == true) {
+
+        final Map<String, dynamic> apiData =
+        Map<String, dynamic>.from(responseData['data'] ?? {});
+
+        final List<String> savedColors =
+        apiData['colours'] is List
+            ? List<String>.from(
+          apiData['colours'].map((e) => e.toString()),
+        )
+            : colours;
+
+        final List<String> savedSizes =
+        apiData['sizes'] is List
+            ? List<String>.from(
+          apiData['sizes'].map((e) => e.toString()),
+        )
+            : sizes;
+
+        final List<Map<String, dynamic>> savedVariants =
+        (apiData['product_variants'] is List
+            ? apiData['product_variants']
+            : variants)
+            .map<Map<String, dynamic>>((item) {
+          return Map<String, dynamic>.from(item);
+        }).toList();
+
+        if (!mounted) return;
+
+        // Save API response in Provider
+        userProvider.setProductVariantData(
+          colors: savedColors,
+          sizes: savedSizes,
+          variants: savedVariants,
+          variantType: 'colour_size',
+        );
+
+        userProvider.updateSelectedVariants(
+          colors: savedColors,
+          sizes: savedSizes,
+        );
+
+        userProvider.setSelectedVariantType('colour_size');
+
         debugPrint('VARIANTS SAVED SUCCESSFULLY');
-        final apiData = responseData['data'];
-
-        if (!mounted) return;
-
-        setState(() {
-          // API COLOURS
-          availableColors = List<String>.from(
-            apiData['colours'] ?? [],
-          );
-
-          selectedColors = List<String>.from(
-            apiData['colours'] ?? [],
-          );
-
-          // API SIZES
-          final List<String> apiSizes = List<String>.from(
-            apiData['sizes'] ?? [],
-          );
-
-          if (apiSizes.isNotEmpty) {
-            availableSizes = apiSizes;
-          }
-
-          // API PRODUCT VARIANTS
-          productData = List<Map<String, dynamic>>.from(
-            apiData['product_variants'] ?? [],
-          );
-        });
-
-        if (!mounted) return;
+        debugPrint('SAVED COLOURS: $savedColors');
+        debugPrint('SAVED SIZES: $savedSizes');
+        debugPrint('SAVED VARIANTS: ${userProvider.productVariants}');
 
         if (widget.onNext != null) {
           widget.onNext!();
@@ -358,15 +391,13 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
         }
       } else {
         if (!mounted) return;
-
         showMessage(
           responseData['message']?.toString() ??
-              'Product variants saving failed',
+              'Product variants saving failed.',
         );
       }
     } catch (e) {
       debugPrint('VARIANTS API ERROR: $e');
-
       if (mounted) {
         showMessage('Unable to save product variants.');
       }
@@ -386,23 +417,44 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
   }
 
   Color getColorFromName(String colorName) {
+    // First check custom HEX colour from Provider
+    final hex = context
+        .read<UserProvider>()
+        .productColorHexMap[colorName];
+
+    if (hex != null) {
+      return Color(
+        int.parse(hex.replaceAll('#', ''), radix: 16) |
+        0xFF000000,
+      );
+    }
+
+    // Existing default colours
     switch (colorName.toLowerCase()) {
       case 'pink':
         return const Color(0xFFFF4CE7);
+
       case 'blue':
         return const Color(0xFF001497);
+
       case 'yellow':
         return const Color(0xFFEEFF00);
+
       case 'green':
         return const Color(0xFF0D7000);
+
       case 'orange':
         return const Color(0xFFFF5900);
+
       case 'red':
         return const Color(0xFFFF0000);
+
       case 'black':
         return Colors.black;
+
       case 'white':
         return Colors.white;
+
       default:
         return Colors.grey;
     }
@@ -410,37 +462,345 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
 
 // TOGGLE COLOR
   void toggleColor(String color) {
-    setState(() {
-      if (selectedColors.contains(color)) {
-        selectedColors.remove(color);
-      } else {
-        selectedColors.add(color);
-      }
-    });
+    final userProvider = context.read<UserProvider>();
+
+    final List<String> updatedColors =
+    List<String>.from(userProvider.selectedProductColors);
+
+    if (updatedColors.contains(color)) {
+      updatedColors.remove(color);
+    } else {
+      updatedColors.add(color);
+    }
+
+    userProvider.updateSelectedVariants(
+      colors: updatedColors,
+      sizes: userProvider.selectedProductSizes,
+    );
+
+    setState(() {});
   }
 
 // TOGGLE SIZE
   void toggleSize(String size) {
-    setState(() {
-      if (selectedSizes.contains(size)) {
-        selectedSizes.remove(size);
-      } else {
-        selectedSizes.add(size);
-      }
-    });
+    final userProvider = context.read<UserProvider>();
+
+    final List<String> updatedSizes =
+    List<String>.from(userProvider.selectedProductSizes);
+
+    if (updatedSizes.contains(size)) {
+      updatedSizes.remove(size);
+    } else {
+      updatedSizes.add(size);
+    }
+
+    userProvider.updateSelectedVariants(
+      colors: userProvider.selectedProductColors,
+      sizes: updatedSizes,
+    );
+
+    setState(() {});
+  }
+
+  String getColorName(Color color) {
+    final hsl = HSLColor.fromColor(color);
+    final hue = hsl.hue;
+    final saturation = hsl.saturation;
+    final lightness = hsl.lightness;
+
+    if (lightness < 0.12) return 'Black';
+    if (lightness > 0.92 && saturation < 0.15) return 'White';
+    if (saturation < 0.12) return 'Grey';
+
+    if (hue < 15 || hue >= 345) return 'Red';
+    if (hue < 45) return 'Orange';
+    if (hue < 70) return 'Yellow';
+    if (hue < 165) return 'Green';
+    if (hue < 195) return 'Cyan';
+    if (hue < 255) return 'Blue';
+    if (hue < 290) return 'Purple';
+    if (hue < 345) return 'Pink';
+
+    return 'Custom Colour';
   }
 
 // ADD COLOR
-  void addColor() {
-    final remainingColors = availableColors
-        .where((color) => !selectedColors.contains(color))
-        .toList();
+  Future<void> addColor() async {
+    final userProvider = context.read<UserProvider>();
 
-    if (remainingColors.isEmpty) return;
+    Color selectedColor = const Color(0xFF2878D0);
+    final nameController = TextEditingController();
+    final hexController = TextEditingController(text: '#2878D0');
 
-    setState(() {
-      selectedColors.add(remainingColors.first);
-    });
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(s(25)),
+        ),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            void updateFromHex(String value) {
+              String hex = value.trim().replaceAll('#', '');
+
+              if (hex.length == 6 &&
+                  RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(hex)) {
+                setSheetState(() {
+                  selectedColor = Color(
+                    int.parse(hex, radix: 16) | 0xFF000000,
+                  );
+                });
+              }
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(
+                left: s(20),
+                right: s(20),
+                top: v(22),
+                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + v(20),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Add Colour',
+                          style: TextStyle(
+                            fontSize: s(20),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(sheetContext),
+                          icon: Icon(Icons.close, size: s(24)),
+                        ),
+                      ],
+                    ),
+
+                    SizedBox(height: v(10)),
+
+                    Text(
+                      'Pick a Colour',
+                      style: TextStyle(
+                        fontSize: s(14),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    SizedBox(height: v(10)),
+
+                    Center(
+                      child: ColorPicker(
+                        pickerColor: selectedColor,
+                        onColorChanged: (color) {
+                          setSheetState(() {
+                            selectedColor = color;
+                            hexController.text =
+                            '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+                            nameController.text = getColorName(color);
+                          });
+                        },
+                        pickerAreaHeightPercent: 0.8,
+                        enableAlpha: false,
+                        displayThumbColor: true,
+                        showLabel: false,
+                        paletteType: PaletteType.hsvWithHue,
+                      ),
+                    ),
+
+                    SizedBox(height: v(10)),
+
+                    Text(
+                      'Colour Name',
+                      style: TextStyle(
+                        fontSize: s(14),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    SizedBox(height: v(10)),
+
+                    TextField(
+                      controller: nameController,
+                      style: TextStyle(fontSize: s(14)),
+                      decoration: InputDecoration(
+                        hintText: 'e.g. Royal Blue',
+                        hintStyle: TextStyle(fontSize: s(14)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(s(10)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(s(10)),
+                          borderSide: BorderSide(
+                            color: Colors.grey,
+                            width: s(1),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(s(10)),
+                          borderSide: BorderSide(
+                            color: primaryOrange,
+                            width: s(1.5),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: v(15)),
+
+                    Text(
+                      'HEX Colour Value',
+                      style: TextStyle(
+                        fontSize: s(14),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    SizedBox(height: v(10)),
+
+                    TextField(
+                      controller: hexController,
+                      onChanged: updateFromHex,
+                      style: TextStyle(fontSize: s(14)),
+                      decoration: InputDecoration(
+                        hintText: '#2878D0',
+                        hintStyle: TextStyle(fontSize: s(14)),
+                        prefixIcon: Icon(Icons.tag, size: s(20)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(s(10)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(s(10)),
+                          borderSide: BorderSide(
+                            color: Colors.grey,
+                            width: s(1),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(s(10)),
+                          borderSide: BorderSide(
+                            color: primaryOrange,
+                            width: s(1.5),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: v(15)),
+
+                    Row(
+                      children: [
+                        Container(
+                          height: v(34),
+                          width: s(34),
+                          decoration: BoxDecoration(
+                            color: selectedColor,
+                            borderRadius: BorderRadius.circular(s(10)),
+                            border: Border.all(
+                              color: Colors.grey.shade400,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: s(10)),
+                        Text(
+                          'Colour Preview',
+                          style: TextStyle(
+                            fontSize: s(14),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    SizedBox(height: v(20)),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: v(45),
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryOrange,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(s(10)),
+                          ),
+                        ),
+                        onPressed: () {
+                          final hex = hexController.text
+                              .trim()
+                              .replaceAll('#', '')
+                              .toUpperCase();
+
+                          if (!RegExp(r'^[0-9A-F]{6}$').hasMatch(hex)) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please enter a valid HEX value.'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          final name = nameController.text.trim().isEmpty
+                              ? '#$hex'
+                              : nameController.text.trim();
+
+                          final duplicate = userProvider
+                              .productColorHexMap.values
+                              .any(
+                                (value) => value.toUpperCase() == '#$hex',
+                          );
+
+                          if (duplicate) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('This colour is already added.'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          userProvider.addCustomProductColor(
+                            name: name,
+                            hex: '#$hex',
+                          );
+
+                          Navigator.pop(sheetContext);
+                        },
+                        child: Text(
+                          'ADD COLOUR',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: s(15),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: v(40)),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    nameController.dispose();
+    hexController.dispose();
+
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   // STEP INDICATOR
@@ -532,41 +892,6 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
     );
   }
 
-  // VARIANT BUTTON
-  Widget buildVariantButton(String title) {
-    bool isSelected = selectedVariant == title;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedVariant = title;
-          });
-        },
-        child: Container(
-          height: v(38),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected ? Colors.black : Colors.white,
-            borderRadius: BorderRadius.circular(s(10)),
-            border: Border.all(
-              color: isSelected ? Colors.black : borderColor,
-            ),
-          ),
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: s(15),
-              fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : Colors.black,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // COLOR SECTION
   Widget buildColorSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,47 +980,55 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
               '(${selectedSizes.length}/${availableSizes.length} Selected)',
               style: TextStyle(
                 fontSize: s(14),
-                fontWeight: FontWeight.w400,
                 color: Colors.grey,
               ),
             ),
           ],
         ),
 
-        SizedBox(height: v(10)),
+        SizedBox(height: v(12)),
 
-        Row(
-          children: List.generate(availableSizes.length, (index) {
-            String size = availableSizes[index];
-            bool isSelected = selectedSizes.contains(size);
-
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => toggleSize(size),
-                child: Container(
-                  height: v(31),
-                  margin: EdgeInsets.only(right: s(10)),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? Colors.black
-                        : const Color(0xFFF2F2F2),
-                    borderRadius: BorderRadius.circular(s(10)),
-                  ),
-                  child: Text(
-                    size,
-                    style: TextStyle(
-                      fontSize: s(14),
-                      fontWeight: FontWeight.w500,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: availableSizes.map((size) {
+              final bool isSelected = selectedSizes.contains(size);
+              return Padding(
+                padding: EdgeInsets.only(right: s(8)),
+                child: GestureDetector(
+                  onTap: () => toggleSize(size),
+                  child: Container(
+                    height: v(36),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: s(13),
+                    ),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
                       color: isSelected
-                          ? Colors.white
-                          : Colors.black,
+                          ? Colors.black
+                          : const Color(0xFFF2F2F2),
+                      borderRadius: BorderRadius.circular(s(9)),
+                      border: Border.all(
+                        color: isSelected
+                            ? Colors.black
+                            : borderColor,
+                      ),
+                    ),
+                    child: Text(
+                      size,
+                      style: TextStyle(
+                        fontSize: s(14),
+                        fontWeight: FontWeight.w600,
+                        color: isSelected
+                            ? Colors.white
+                            : Colors.black,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            }).toList(),
+          ),
         ),
       ],
     );
@@ -722,12 +1055,12 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
   // PRODUCT TABLE
   Widget buildProductTable() {
     final List<Map<String, dynamic>> filteredData =
-    selectedSizes.isEmpty
-        ? productData
-        : productData.where((item) {
-      return selectedSizes.contains(
-        item['size']?.toString() ?? '',
-      );
+    productData.where((item) {
+      final colour = item['colour']?.toString() ?? '';
+      final size = item['size']?.toString() ?? '';
+
+      return selectedColors.contains(colour) &&
+          selectedSizes.contains(size);
     }).toList();
 
     // Show All / Show Less
@@ -800,12 +1133,12 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
                       4,
                           (index) => Padding(
                         padding: EdgeInsets.all(s(12)),
-                        child: const Center(
+                        child: Center(
                           child: SizedBox(
-                            height: 18,
-                            width: 18,
+                            height: s(18),
+                            width: s(18),
                             child: CircularProgressIndicator(
-                              strokeWidth: 2,
+                              strokeWidth: s(2),
                             ),
                           ),
                         ),
@@ -1015,11 +1348,11 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
         ),
 
         leading: IconButton(
-          onPressed: widget.onBack ??
-                  () => Navigator.pop(context),
-          icon: const Icon(
+          onPressed: widget.onBack ?? () => Navigator.pop(context),
+          icon: Icon(
             Icons.arrow_back,
             color: Colors.black,
+            size: s(24),
           ),
         ),
 
@@ -1072,46 +1405,26 @@ class _NewProductFourScreenState extends State<NewProductFourScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          "Select variant type",
-                          style: TextStyle(
-                            fontSize: s(16),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        // COLOUR SECTION
+                        buildColorSection(),
 
-                        SizedBox(height: v(10)),
+                        SizedBox(height: v(22)),
 
-                        Row(
-                          children: [
-                            buildVariantButton("Colour + Size"),
-                            SizedBox(width: s(5)),
-                            buildVariantButton("Size Only"),
-                          ],
-                        ),
-
-                        SizedBox(height: v(20)),
-
-                        if (selectedVariant == 'Colour + Size') ...[
-                          buildColorSection(),
-                          SizedBox(height: v(20)),
-                        ],
-
+                        // SIZE SECTION
                         buildSizeSection(),
 
                         SizedBox(height: v(20)),
 
+                        // PRODUCT VARIANT TABLE
                         buildProductTable(),
                       ],
                     ),
                   ),
-
                   SizedBox(height: v(20)),
                 ],
               ),
             ),
           ),
-
           buildBottomButtons(),
         ],
       ),

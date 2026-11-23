@@ -22,8 +22,7 @@ class NewProductEightScreen extends StatefulWidget {
   State<NewProductEightScreen> createState() => _NewProductEightScreenState();
 }
 
-class _NewProductEightScreenState
-    extends State<NewProductEightScreen> {
+class _NewProductEightScreenState extends State<NewProductEightScreen> {
   final Color orange = const Color(0xFFF58220);
   final Color background = const Color(0xFFF2F2F7);
   final Color borderColor = const Color(0xFFE6E0DA);
@@ -32,11 +31,9 @@ class _NewProductEightScreenState
   double get screenWidth => MediaQuery.of(context).size.width;
   double get screenHeight => MediaQuery.of(context).size.height;
 
-  double s(double value) =>
-      value * (screenWidth / 411).clamp(0.85, 1.25);
+  double s(double value) => value * (screenWidth / 411).clamp(0.85, 1.25);
 
-  double v(double value) =>
-      value * (screenHeight / 890).clamp(0.80, 1.20);
+  double v(double value) => value * (screenHeight / 890).clamp(0.80, 1.20);
 
   // ---------------- Text Controllers ----------------
   final TextEditingController weightController = TextEditingController();
@@ -297,7 +294,6 @@ class _NewProductEightScreenState
   // ---------------- Fulfilment Mode ----------------
   Widget buildFulfilmentButton(String title) {
     final bool isSelected = selectedFulfilment == title;
-
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -350,7 +346,7 @@ class _NewProductEightScreenState
               ),
               decoration: buildDecoration(
                 label: 'Serviceable Pin Code',
-                hint: 'Enter Pin code ...',
+                hint: 'Enter Pin Code ...',
               ).copyWith(
                 counterText: '',
               ),
@@ -364,7 +360,6 @@ class _NewProductEightScreenState
           child: ElevatedButton(
             onPressed: () {
               final pinCode = pinCodeController.text.trim();
-
               if (pinCode.length != 6) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -539,21 +534,36 @@ class _NewProductEightScreenState
     });
 
     try {
+      // STEP 8: DELIVERY AND RETURN API
+
       final requestBody = {
         'partner_id': partnerIdValue,
         'product_id': productIdValue,
-        'weight': double.tryParse(weightController.text.trim()) ?? 0,
-        'product_length':
-        double.tryParse(lengthController.text.trim()) ?? 0,
-        'width': double.tryParse(widthController.text.trim()) ?? 0,
-        'product_height':
-        double.tryParse(heightController.text.trim()) ?? 0,
+
+        'weight': double.tryParse(
+          weightController.text.trim(),
+        ) ?? 0.0,
+
+        'product_length': double.tryParse(
+          lengthController.text.trim(),
+        ) ?? 0.0,
+
+        'width': double.tryParse(
+          widthController.text.trim(),
+        ) ?? 0.0,
+
+        'product_height': double.tryParse(
+          heightController.text.trim(),
+        ) ?? 0.0,
+
         'dispatch_time': selectedDispatchTime,
         'fulfillment_mode': selectedFulfilment,
+
         'serviceable_pin_codes': serviceablePinCodes,
+
         'return_eligible': returnEligible,
         'exchange_eligible': exchangeEligible,
-        'return_window': returnWindow ? 7 : 0,
+        'return_window': returnWindow ? 1 : 0,
         'seven_day_return': sevenDayReturn,
       };
 
@@ -578,40 +588,80 @@ class _NewProductEightScreenState
 
       final responseData = jsonDecode(response.body);
 
-      if (response.statusCode >= 200 &&
-          response.statusCode < 300 &&
-          responseData['success'] == true) {
-        debugPrint('DELIVERY RETURN SAVED SUCCESSFULLY');
-
-        if (!mounted) return;
-
-        showMessage('Delivery and return policy saved successfully.');
-
-        if (widget.onNext != null) {
-          widget.onNext!();
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => NewProductNineScreen(
-                productId: widget.productId,
-              )
-            ),
-          );
-        }
-      } else {
+      if (response.statusCode < 200 ||
+          response.statusCode >= 300 ||
+          responseData['success'] != true) {
         if (!mounted) return;
 
         showMessage(
           responseData['message']?.toString() ??
-              'Delivery and return policy saving failed.',
+              'Delivery and return saving failed.',
+        );
+        return;
+      }
+
+      // STEP 8 STATUS CHECK
+      final int? step8Status = int.tryParse(
+        responseData['data']?['product_step_status']?.toString() ?? '',
+      );
+
+      debugPrint('STEP 8 PRODUCT STATUS: $step8Status');
+
+      // Step 8 status must be 8
+      if (step8Status != 8) {
+        if (!mounted) return;
+
+        showMessage(
+          'Step 8 save verification failed. Status: $step8Status',
+        );
+        return;
+      }
+
+      // COMPLETE PRODUCT DATA PROVIDER MEIN SAVE
+      if (responseData['data'] is! Map) {
+        if (!mounted) return;
+
+        showMessage('Product preview data not received.');
+        return;
+      }
+
+      final Map<String, dynamic> savedProductData =
+      Map<String, dynamic>.from(responseData['data']);
+
+      userProvider.setProductPreviewData(savedProductData);
+
+      debugPrint('STEP 8 SAVED SUCCESSFULLY');
+      debugPrint('PRODUCT PREVIEW DATA SAVED');
+      debugPrint(
+        'PRODUCT PREVIEW DATA: ${jsonEncode(userProvider.productPreviewData)}',
+      );
+      debugPrint(
+        'PRODUCT IMAGES: ${userProvider.productImages}',
+      );
+
+      if (!mounted) return;
+
+      showMessage('Delivery and return details saved successfully.');
+
+      // STEP 9 SCREEN OPEN
+      if (widget.onNext != null) {
+        widget.onNext!();
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => NewProductNineScreen(
+              productId: widget.productId,
+            ),
+          ),
         );
       }
+
     } catch (e) {
-      debugPrint('DELIVERY RETURN API ERROR: $e');
+      debugPrint('PRODUCT SAVE ERROR: $e');
 
       if (mounted) {
-        showMessage('Unable to save delivery and return policy.');
+        showMessage('Something went wrong. Please try again.');
       }
     } finally {
       if (mounted) {
@@ -709,7 +759,6 @@ class _NewProductEightScreenState
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         elevation: 0,
-        toolbarHeight: v(56),
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarColor: Colors.white,
           statusBarIconBrightness: Brightness.dark,
@@ -796,8 +845,8 @@ class _NewProductEightScreenState
                           children: [
                             Expanded(
                               child: buildPackageField(
-                                label: 'Weight (cm)',
-                                hint: 'Enter weight...',
+                                label: 'Width (cm)',
+                                hint: 'Enter width...',
                                 controller: widthController,
                               ),
                             ),

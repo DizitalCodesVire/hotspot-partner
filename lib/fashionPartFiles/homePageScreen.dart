@@ -1,5 +1,6 @@
 import 'package:fashion_partner/fashionPartFiles/manageProductsScreen.dart';
 import 'package:fashion_partner/fashionPartFiles/newProduct1.dart';
+import 'package:fashion_partner/fashionPartFiles/offerAndCampaignScreen.dart';
 import 'package:fashion_partner/fashionPartFiles/orderManage.dart';
 import 'package:fashion_partner/fashionPartFiles/saleScreenPage.dart';
 import 'package:flutter/material.dart';
@@ -476,7 +477,14 @@ class _HomePageScreenState extends State<HomePageScreen> {
       {
         'image': 'assets/images/Offers.png',
         'title': 'Offers &\nCampaign',
-        'onTap': () {},
+        'onTap': () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const OffersCampaignScreen(),
+            ),
+          );
+        },
       },
       {
         'image': 'assets/images/cancellation.png',

@@ -74,7 +74,7 @@ class _OrderDetailPackScreenState extends State<OrderDetailPackScreen> {
         'gst': '₹180',
         'grandTotal': '₹299',
       },
-      ...widget.order, // order se aaya data fallback ko override karega
+      ...widget.order,
     };
     _status = _data['status'];
   }
@@ -323,7 +323,6 @@ class _OrderDetailPackScreenState extends State<OrderDetailPackScreen> {
 
   Widget _buildItemsCard() {
     final products = _data['products'] as List;
-
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,7 +405,6 @@ class _OrderDetailPackScreenState extends State<OrderDetailPackScreen> {
 
   Widget _buildSummaryCard() {
     final sm = _data['summary'] as Map<String, dynamic>;
-
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -463,7 +461,7 @@ class _OrderDetailPackScreenState extends State<OrderDetailPackScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Image select nahi ho payi, permission check karo')),
+        const SnackBar(content: Text('Unable to select image. Please check your permissions.')),
       );
     }
   }

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import '../user_provider.dart';
+import 'homePageScreen.dart';
 
 class NewProductNineScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -41,29 +42,67 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
   double v(double value) =>
       value * (screenHeight / 890).clamp(0.80, 1.20).toDouble();
 
-  String get title =>
-      productData['product_name']?.toString() ?? '';
+  String get title => productData['product_name']?.toString() ?? '';
 
-  String get gender =>
-      productData['gender']?.toString() ??
-          productData['gender_name']?.toString() ??
-          productData['category_name']?.toString() ??
-          productData['category']?.toString() ??
+  String get brandName =>
+      productData['brand_name']?.toString() ??
+          productData['brand']?.toString() ??
           '';
 
-  String get subCategory =>
-      productData['subcategory_name']?.toString() ??
-          productData['subcategory']?.toString() ??
-          '';
+  // ---------- Category / Subcategory ----------
+  String _readName(dynamic value) {
+    if (value == null) return '';
+    if (value is Map) {
+      return (value['name'] ??
+          value['category_name'] ??
+          value['subcategory_name'] ??
+          '')
+          .toString()
+          .trim();
+    }
+    return value.toString().trim();
+  }
 
-  double get mrp =>
-      double.tryParse(productData['mrp']?.toString() ?? '') ?? 0;
+  String _firstNonEmpty(List<String> keys) {
+    for (final key in keys) {
+      final value = _readName(productData[key]);
+      if (value.isNotEmpty) return value;
+    }
+    return '';
+  }
+
+  String get categoryName {
+    final fromApi = _firstNonEmpty([
+      'category_name',
+      'categoryName',
+      'category',
+    ]);
+    if (fromApi.isNotEmpty) return fromApi;
+
+    return context.read<UserProvider>().selectedCategoryName ?? '';
+  }
+
+  String get subcategoryName {
+    final fromApi = _firstNonEmpty([
+      'subcategory_name',
+      'sub_category_name',
+      'subCategoryName',
+      'subcategory',
+      'sub_category',
+    ]);
+    if (fromApi.isNotEmpty) return fromApi;
+
+    return context.read<UserProvider>().selectedSubcategoryName ?? '';
+  }
+
+  String get productType => productData['product_type']?.toString() ?? '';
+
+  double get mrp => double.tryParse(productData['mrp']?.toString() ?? '') ?? 0;
 
   double get selling =>
       double.tryParse(productData['selling_price']?.toString() ?? '') ?? 0;
 
-  List<String> get images =>
-      context.watch<UserProvider>().productImages;
+  List<String> get images => context.watch<UserProvider>().productImages;
 
   List<Map<String, dynamic>> get variants {
     try {
@@ -147,10 +186,12 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
   int get productStepStatus =>
       int.tryParse(
         productData['product_step_status']?.toString() ?? '',
-      ) ?? 0;
+      ) ??
+          0;
 
   bool isSubmitting = false;
   Map<String, dynamic> productData = {};
+  bool previewDataLoaded = false;
 
   Future<void> submitProduct() async {
     if (isSubmitting) return;
@@ -193,19 +234,26 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
 
       final responseData = jsonDecode(response.body);
 
-      if (response.statusCode == 200 &&
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300 &&
           responseData['success'] == true) {
-        final Map<String, dynamic> data =
-        Map<String, dynamic>.from(responseData['data'] ?? {});
+        final int? step9Status = int.tryParse(
+          responseData['data']?['product_step_status']?.toString() ?? '',
+        );
 
-        context.read<UserProvider>().setFinalProductData(data);
+        if (step9Status != 9) {
+          if (!mounted) return;
 
-        setState(() {
-          productData = data;
-          selectedThumb = 0;
-          selectedColor = 0;
-          selectedSize = 0;
-        });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Product submission verification failed. Status: $step9Status',
+              ),
+            ),
+          );
+          return;
+        }
+        if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -215,8 +263,16 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
           ),
         );
 
-        widget.onSubmit?.call();
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomePageScreen(),
+          ),
+              (route) => false,
+        );
       } else {
+        if (!mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -228,6 +284,8 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
     } catch (e) {
       debugPrint('FINAL SUBMIT ERROR: $e');
 
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Something went wrong: $e')),
       );
@@ -235,6 +293,34 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
       if (mounted) {
         setState(() => isSubmitting = false);
       }
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!previewDataLoaded) {
+      final userProvider = context.read<UserProvider>();
+
+      productData = Map<String, dynamic>.from(
+        userProvider.productPreviewData,
+      );
+
+      debugPrint(
+        'PROVIDER CATEGORY: ${userProvider.selectedCategoryName}',
+      );
+      debugPrint(
+        'PROVIDER SUBCATEGORY: ${userProvider.selectedSubcategoryName}',
+      );
+
+      previewDataLoaded = true;
+
+      debugPrint('STEP 9 PREVIEW DATA: ${jsonEncode(productData)}');
+      debugPrint('STEP 9 PREVIEW IMAGES: ${userProvider.productImages}');
+      debugPrint(
+        'STEP 9 CATEGORY: "$categoryName" | SUBCATEGORY: "$subcategoryName"',
+      );
     }
   }
 
@@ -360,7 +446,8 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
   String? imageAt(int index) => index < images.length ? images[index] : null;
 
   Widget buildImageSection() {
-    final thumbCount = images.isEmpty ? 1 : (images.length < 3 ? images.length : 3);
+    final thumbCount =
+    images.isEmpty ? 1 : (images.length < 3 ? images.length : 3);
     return SizedBox(
       width: s(100),
       child: Column(
@@ -411,39 +498,49 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
 
   // ---------- Right Side Information ----------
   Widget buildColorDots() {
-    return Row(
-      children: List.generate(colors.length, (i) {
-        final bool isSelected = selectedColor == i;
+    // Only selected colors from product_variants
+    final List<String> previewColors = colors;
 
-        return GestureDetector(
-          onTap: () {
-            setState(() => selectedColor = i);
-          },
+    if (previewColors.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Row(
+      children: previewColors.map((colorName) {
+        final bool isWhite = colorName.toLowerCase() == 'white';
+
+        return Container(
+          margin: EdgeInsets.only(right: s(5)),
+          padding: EdgeInsets.all(s(2)),
           child: Container(
-            margin: EdgeInsets.only(right: s(5)),
-            padding: EdgeInsets.all(s(2)),
+            width: s(20),
+            height: s(20),
             decoration: BoxDecoration(
+              color: isWhite
+                  ? const Color(0xFFF2F2F2)
+                  : getVariantColor(colorName),
               borderRadius: BorderRadius.circular(s(5)),
               border: Border.all(
-                color: isSelected ? orange : Colors.transparent,
-                width: s(1.5),
-              ),
-            ),
-            child: Container(
-              width: s(20),
-              height: s(20),
-              decoration: BoxDecoration(
-                color: getVariantColor(colors[i]),
-                borderRadius: BorderRadius.circular(s(5)),
+                color: isWhite
+                    ? const Color(0xFF999999)
+                    : Colors.grey.shade300,
+                width: 1,
               ),
             ),
           ),
         );
-      }),
+      }).toList(),
     );
   }
 
   Widget buildSizeChips() {
+    // Only selected sizes from product_variants
+    final List<String> previewSizes = sizes;
+
+    if (previewSizes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Row(
       children: [
         Text(
@@ -459,36 +556,26 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
           child: Wrap(
             spacing: s(6),
             runSpacing: v(6),
-            children: List.generate(sizes.length, (i) {
-              final bool isSelected = selectedSize == i;
-
-              return GestureDetector(
-                onTap: () {
-                  setState(() => selectedSize = i);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: s(12),
-                    vertical: v(5),
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE9E9E9),
-                    borderRadius: BorderRadius.circular(s(10)),
-                    border: Border.all(
-                      color: isSelected ? orange : Colors.transparent,
-                    ),
-                  ),
-                  child: Text(
-                    sizes[i],
-                    style: TextStyle(
-                      fontSize: s(14),
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
+            children: previewSizes.map((size) {
+              return Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: s(12),
+                  vertical: v(5),
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9E9E9),
+                  borderRadius: BorderRadius.circular(s(10)),
+                ),
+                child: Text(
+                  size,
+                  style: TextStyle(
+                    fontSize: s(14),
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
                   ),
                 ),
               );
-            }),
+            }).toList(),
           ),
         ),
       ],
@@ -496,24 +583,34 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
   }
 
   Widget buildInfoSection() {
+    final String previewCategory = categoryName;
+    final String previewProductType = subcategoryName;
+
+    // Product Name directly from Step 8 API response
+    final String previewTitle = productData['product_name']?.toString() ?? '';
+
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Product Name
           Text(
-            title,
+            previewTitle,
             style: TextStyle(
               fontSize: s(16),
               fontWeight: FontWeight.w700,
               color: Colors.black,
             ),
           ),
+
           SizedBox(height: v(10)),
+
+          // Category • Product Type
           Row(
             children: [
               Flexible(
                 child: Text(
-                  gender,
+                  previewCategory,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: s(14),
@@ -522,21 +619,24 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
                   ),
                 ),
               ),
-              if (gender.isNotEmpty && subCategory.isNotEmpty) ...[
-                SizedBox(width: s(5)),
+
+              if (previewCategory.isNotEmpty &&
+                  previewProductType.isNotEmpty) ...[
+                SizedBox(width: s(6)),
                 Container(
-                  width: s(5),
-                  height: s(5),
+                  width: s(4),
+                  height: s(4),
                   decoration: const BoxDecoration(
                     color: Colors.grey,
                     shape: BoxShape.circle,
                   ),
                 ),
-                SizedBox(width: s(5)),
+                SizedBox(width: s(6)),
               ],
+
               Flexible(
                 child: Text(
-                  subCategory,
+                  previewProductType,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: s(14),
@@ -547,7 +647,10 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
               ),
             ],
           ),
+
           SizedBox(height: v(10)),
+
+          // Selling Price and MRP
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -577,7 +680,10 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
               ),
             ],
           ),
+
           SizedBox(height: v(10)),
+
+          // Discount
           Container(
             padding: EdgeInsets.symmetric(
               horizontal: s(12),
@@ -596,9 +702,15 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
               ),
             ),
           ),
+
           SizedBox(height: v(10)),
+
+          // Dynamic Colours
           buildColorDots(),
+
           SizedBox(height: v(10)),
+
+          // Dynamic Sizes
           buildSizeChips(),
         ],
       ),
@@ -612,8 +724,7 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
         final dashWidth = s(4);
         final dashSpace = s(3);
 
-        final count =
-        (constraints.maxWidth / (dashWidth + dashSpace)).floor();
+        final count = (constraints.maxWidth / (dashWidth + dashSpace)).floor();
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -732,30 +843,6 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
             width: double.infinity,
             height: v(45),
             child: ElevatedButton(
-              onPressed: widget.onSaveDraft ?? () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD9D9DC),
-                foregroundColor: Colors.grey,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(s(10)),
-                ),
-              ),
-              child: Text(
-                "SAVE DRAFT",
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: s(16),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: v(10)),
-          SizedBox(
-            width: double.infinity,
-            height: v(45),
-            child: ElevatedButton(
               onPressed: isSubmitting ? null : submitProduct,
               style: ElevatedButton.styleFrom(
                 backgroundColor: orange,
@@ -768,7 +855,7 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
               child: isSubmitting
                   ? const CircularProgressIndicator(color: Colors.white)
                   : Text(
-                "SUBMIT FOR PREVIEW",
+                "SUBMIT",
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: s(16),
@@ -776,6 +863,9 @@ class _NewProductNineScreenState extends State<NewProductNineScreen> {
                 ),
               ),
             ),
+          ),
+          const SizedBox(
+            height: 10,
           ),
         ],
       ),

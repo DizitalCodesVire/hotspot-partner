@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:fashion_partner/user_provider.dart';
+import 'package:video_compress/video_compress.dart';
 
 class NewProductOneScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -33,6 +34,10 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
   List<File> productImages = [];
   File? productVideo;
   bool isUploading = false;
+  bool isCompressingVideo = false;
+
+  static const int maxVideoSize = 20 * 1024 * 1024; // 20 MB
+  static const int targetVideoSize = 18 * 1024 * 1024; // 18 MB
   String? uploadedProductId;
   int selectedPrimaryImageIndex = 0;
 
@@ -266,35 +271,157 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
 
   // PICK VIDEO
   Future<void> pickVideo(ImageSource source) async {
+    if (isCompressingVideo) return;
+
     final XFile? video = await picker.pickVideo(
       source: source,
     );
 
     if (video == null || !mounted) return;
 
-    final controller = VideoPlayerController.file(
-      File(video.path),
-    );
+    File selectedFile = File(video.path);
 
     try {
-      await controller.initialize();
+      final int originalSize = await selectedFile.length();
 
-      if (!mounted) {
-        await controller.dispose();
+      debugPrint(
+        "ORIGINAL VIDEO SIZE: ${(originalSize / (1024 * 1024)).toStringAsFixed(2)} MB",
+      );
+
+      // Agar video 18 MB se badi hai toh compression try karo.
+      if (originalSize > targetVideoSize) {
+        setState(() {
+          isCompressingVideo = true;
+        });
+
+        showMessage("Video compression in progress. Please wait...");
+
+        File? compressedFile;
+
+        // FIRST ATTEMPT: 720p quality
+        try {
+          final compressedInfo = await VideoCompress.compressVideo(
+            video.path,
+            quality: VideoQuality.MediumQuality,
+            deleteOrigin: false,
+            includeAudio: true,
+          );
+
+          compressedFile = compressedInfo?.file;
+        } catch (e) {
+          debugPrint("720P COMPRESSION ERROR: $e");
+        }
+
+        int compressedSize = 0;
+
+        if (compressedFile != null && await compressedFile.exists()) {
+          compressedSize = await compressedFile.length();
+
+          debugPrint(
+            "720P COMPRESSED SIZE: ${(compressedSize / (1024 * 1024)).toStringAsFixed(2)} MB",
+          );
+        }
+
+        // SECOND ATTEMPT: Lower quality, only if still above 20 MB.
+        if (compressedFile == null || compressedSize > maxVideoSize) {
+          try {
+            final lowQualityInfo = await VideoCompress.compressVideo(
+              video.path,
+              quality: VideoQuality.LowQuality,
+              deleteOrigin: false,
+              includeAudio: true,
+            );
+
+            final lowQualityFile = lowQualityInfo?.file;
+
+            if (lowQualityFile != null &&
+                await lowQualityFile.exists()) {
+              final lowQualitySize = await lowQualityFile.length();
+
+              debugPrint(
+                "LOW QUALITY SIZE: ${(lowQualitySize / (1024 * 1024)).toStringAsFixed(2)} MB",
+              );
+
+              if (lowQualitySize <= maxVideoSize) {
+                compressedFile = lowQualityFile;
+                compressedSize = lowQualitySize;
+              }
+            }
+          } catch (e) {
+            debugPrint("LOW QUALITY COMPRESSION ERROR: $e");
+          }
+        }
+
+        // Select compressed file if it is valid and smaller.
+        if (compressedFile != null &&
+            compressedSize <= maxVideoSize &&
+            compressedSize < originalSize) {
+          selectedFile = compressedFile;
+        } else if (originalSize <= maxVideoSize) {
+          // Original video is already within API limit.
+          selectedFile = File(video.path);
+        } else {
+          if (mounted) {
+            showMessage(
+              "Video size must be 20 MB or less.",
+            );
+          }
+          return;
+        }
+      }
+
+      // FINAL SIZE CHECK
+      final finalSize = await selectedFile.length();
+
+      debugPrint(
+        "FINAL VIDEO SIZE: ${(finalSize / (1024 * 1024)).toStringAsFixed(2)} MB",
+      );
+
+      if (finalSize > maxVideoSize) {
+        if (mounted) {
+          showMessage("Video size must be 20 MB or less.");
+        }
         return;
       }
 
-      await videoController?.dispose();
+      // Initialize video preview.
+      final controller = VideoPlayerController.file(selectedFile);
 
-      setState(() {
-        productVideo = File(video.path);
-        videoController = controller;
-      });
+      try {
+        await controller.initialize();
+
+        if (!mounted) {
+          await controller.dispose();
+          return;
+        }
+
+        await videoController?.dispose();
+
+        setState(() {
+          productVideo = selectedFile;
+          videoController = controller;
+        });
+
+        showMessage("Video selected successfully");
+      } catch (e) {
+        await controller.dispose();
+        debugPrint("VIDEO PREVIEW ERROR: $e");
+
+        if (mounted) {
+          showMessage("Unable to load video");
+        }
+      }
     } catch (e) {
-      await controller.dispose();
+      debugPrint("VIDEO SELECTION ERROR: $e");
 
       if (mounted) {
-        showMessage("Unable to load video");
+        showMessage("Video processing failed. Please try again.");
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isCompressingVideo = false;
+        });
       }
     }
   }
@@ -327,13 +454,21 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
     );
   }
 
-
   Future<void> uploadProductImagesAndContinue() async {
     if (isUploading) return;
 
     if (productImages.isEmpty) {
       showMessage("Please select primary image");
       return;
+    }
+    // VIDEO SIZE VALIDATION BEFORE API UPLOAD
+    if (productVideo != null) {
+      final videoSize = await productVideo!.length();
+
+      if (videoSize > maxVideoSize) {
+        showMessage("Video size must be 20 MB or less");
+        return;
+      }
     }
 
     final userProvider = context.read<UserProvider>();
@@ -572,7 +707,7 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(s(8)),
+        borderRadius: BorderRadius.circular(s(10)),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -713,7 +848,7 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
   // VIDEO UPLOAD BOX
   Widget videoUploadBox() {
     return GestureDetector(
-      onTap: showVideoOptions,
+      onTap: isCompressingVideo ? null : showVideoOptions,
       child: dashedBox(
         radius: 10,
         child: Container(
@@ -1029,7 +1164,7 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
                   child: SizedBox(
                     height: v(45),
                     child: ElevatedButton(
-                      onPressed: isUploading
+                      onPressed: (isUploading || isCompressingVideo)
                           ? null
                           : uploadProductImagesAndContinue,
                       style: ElevatedButton.styleFrom(
