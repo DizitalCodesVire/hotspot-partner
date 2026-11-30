@@ -99,7 +99,7 @@ class _PackedOrderDetailScreenState extends State<PackedOrderDetailScreen> {
         Text(
           title,
           style: TextStyle(
-            fontSize: t(17),
+            fontSize: t(16),
             fontWeight: FontWeight.w700,
             color: Colors.black,
           ),

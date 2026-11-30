@@ -1,4 +1,3 @@
-import 'package:fashion_partner/fashionPartFiles/packOrderManage.dart';
 import 'package:fashion_partner/fashionPartFiles/packedOrderManage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -108,7 +107,7 @@ class _OrderDetailPackScreenState extends State<OrderDetailPackScreen> {
       children: [
         Text(
           title,
-          style: TextStyle(fontSize: s(17), fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: s(16), fontWeight: FontWeight.bold),
         ),
         SizedBox(height: v(5)),
         SizedBox(

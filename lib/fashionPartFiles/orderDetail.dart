@@ -102,7 +102,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       children: [
         Text(
           title,
-          style: TextStyle(fontSize: s(17), fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: s(16), fontWeight: FontWeight.bold),
         ),
         SizedBox(height: v(5)),
         SizedBox(

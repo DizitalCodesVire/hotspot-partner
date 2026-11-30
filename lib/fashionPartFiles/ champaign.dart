@@ -526,7 +526,7 @@ class _CampaignScreenState extends State<CampaignScreen> {
           const Text(
             'Campaign Information',
             style: TextStyle(
-              fontSize: 17,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -615,7 +615,7 @@ class _CampaignScreenState extends State<CampaignScreen> {
                 child: Text(
                   'Top Products in this Campaign',
                   style: TextStyle(
-                    fontSize: s(17),
+                    fontSize: s(15),
                     fontWeight: FontWeight.bold,
                   ),
                 ),
