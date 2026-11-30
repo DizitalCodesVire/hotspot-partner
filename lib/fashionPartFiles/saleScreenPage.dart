@@ -1,3 +1,4 @@
+import 'package:fashion_partner/fashionPartFiles/commissionOverview.dart';
 import 'package:fashion_partner/fashionPartFiles/orderDetailScreen.dart';
 import 'package:flutter/material.dart';
 import 'saleOrderScreen.dart';
@@ -134,12 +135,7 @@ class _SalesScreenState extends State<SalesScreen> {
                   color: const Color(0xFFE90091),
                   lastMonth: "Last Month",
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const OrderDetailsScreen(),
-                      ),
-                    );
+                    // Navigator
                   },
                 ),
 
@@ -149,6 +145,14 @@ class _SalesScreenState extends State<SalesScreen> {
                   icon: Icons.inventory_2_outlined,
                   color: const Color(0xFF65B900),
                   lastMonth: "Last Month",
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const CommissionPage(),
+                      ),
+                    );
+                  },
                 ),
 
                 salesCard(

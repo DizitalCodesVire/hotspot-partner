@@ -441,7 +441,6 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
     });
   }
 
-  // SNACKBAR MESSAGE
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -763,7 +762,6 @@ class _NewProductOneScreenState extends State<NewProductOneScreen> {
     if (productImages.isEmpty) {
       return const SizedBox.shrink();
     }
-
     return SizedBox(
       height: v(76),
       child: ListView(

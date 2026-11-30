@@ -41,8 +41,7 @@ class _CreateChampaign2ScreenState extends State<CreateChampaign2Screen> {
     );
   }
 
-  final TextEditingController discountController =
-  TextEditingController(text: '50');
+  final TextEditingController discountController = TextEditingController(text: '50');
   final TextEditingController minimumOrderController = TextEditingController();
   final TextEditingController maxDiscountController = TextEditingController();
 

@@ -1,5 +1,6 @@
 import 'package:fashion_partner/fashionPartFiles/createChampaign1Screen.dart';
 import 'package:flutter/material.dart';
+import ' champaign.dart';
 
 class OffersCampaignScreen extends StatefulWidget {
   final VoidCallback? onCreateNew;
@@ -127,8 +128,17 @@ class _OffersCampaignScreenState extends State<OffersCampaignScreen> {
   // OFFER CARD
   Widget offerCard(Map<String, dynamic> offer) {
     final String status = offer['status'];
-
-    return Container(
+    return InkWell(
+        borderRadius: BorderRadius.circular(s(10)),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CampaignScreen(),
+            ),
+          );
+        },
+        child: Container(
       margin: EdgeInsets.only(bottom: v(15)),
       padding: EdgeInsets.all(s(10)),
       decoration: BoxDecoration(
@@ -312,6 +322,7 @@ class _OffersCampaignScreenState extends State<OffersCampaignScreen> {
           ),
         ],
       ),
+        ),
     );
   }
 

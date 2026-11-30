@@ -4,6 +4,9 @@ import 'package:fashion_partner/fashionPartFiles/offerAndCampaignScreen.dart';
 import 'package:fashion_partner/fashionPartFiles/orderManage.dart';
 import 'package:fashion_partner/fashionPartFiles/saleScreenPage.dart';
 import 'package:flutter/material.dart';
+import 'managementInventory.dart';
+import 'productRetRefPage.dart';
+import 'package:flutter/services.dart';
 
 class HomePageScreen extends StatefulWidget {
   const HomePageScreen({super.key});
@@ -319,20 +322,41 @@ class _HomePageScreenState extends State<HomePageScreen> {
   Widget _buildStatistics() {
     final List<Map<String, dynamic>> stats = [
       {
-        'icon': Icons.call,
-        'color': Colors.deepPurple,
+        'icon': Icons.pie_chart,
+        'gradient': const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF311DB8),
+            Color(0xFF10007E),
+          ],
+        ),
         'number': '76538',
         'title': 'Today Sale',
       },
       {
         'icon': Icons.shopping_cart,
-        'color': Colors.green,
+        'gradient': const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF90CD00),
+            Color(0xFF006800),
+          ],
+        ),
         'number': '256',
         'title': 'Total Orders',
       },
       {
         'icon': Icons.people,
-        'color': Colors.pink,
+        'gradient': const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFFB009F),
+            Color(0xFF7B0144),
+          ],
+        ),
         'number': '12495',
         'title': 'Customers',
       },
@@ -357,12 +381,14 @@ class _HomePageScreenState extends State<HomePageScreen> {
             child: Container(
               margin: EdgeInsets.symmetric(horizontal: s(3)),
               padding: EdgeInsets.all(s(10)),
-              // height: 80,
-              width: 106,
+              width: s(106),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(s(10)),
-                border: Border.all(color: const Color(0xFFF0E7DF)),
+                border: Border.all(
+                  color: const Color(0xFFF0E7DF),
+                  width: s(1),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,13 +398,13 @@ class _HomePageScreenState extends State<HomePageScreen> {
                       Container(
                         padding: EdgeInsets.all(s(5)),
                         decoration: BoxDecoration(
-                          color: item['color'],
+                          gradient: item['gradient'],
                           borderRadius: BorderRadius.circular(s(5)),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 4,
-                              offset: Offset(1, 2),
+                              color: const Color(0x4D000000),
+                              blurRadius: s(5),
+                              offset: Offset(s(0), v(3)),
                             ),
                           ],
                         ),
@@ -414,7 +440,9 @@ class _HomePageScreenState extends State<HomePageScreen> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       item['title'],
-                      style: TextStyle(fontSize: s(13)),
+                      style: TextStyle(
+                        fontSize: s(13),
+                      ),
                     ),
                   ),
                 ],
@@ -447,7 +475,12 @@ class _HomePageScreenState extends State<HomePageScreen> {
         'image': 'assets/images/manage inventory.png',
         'title': 'Manage\nInventory',
         'onTap': () {
-          // Manage Inventory navigation
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ManagementInventoryScreen(),
+            ),
+          );
         },
       },
       {
@@ -489,7 +522,14 @@ class _HomePageScreenState extends State<HomePageScreen> {
       {
         'image': 'assets/images/cancellation.png',
         'title': 'Cancellation\n& Refunds',
-        'onTap': () {},
+        'onTap': () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ProductReturnRefundPage(),
+            ),
+          );
+        },
       },
       {
         'image': 'assets/images/reports.png',
@@ -1066,11 +1106,84 @@ class _HomePageScreenState extends State<HomePageScreen> {
 
                     return GestureDetector(
                       onTap: () {
+                        // Close custom drawer without removing HomePageScreen
                         setState(() {
                           selectedDrawerIndex = index;
+                          isDrawerOpen = false;
                         });
 
-                        // navigation logic
+                        // Navigate according to selected item
+                        switch (item['title']) {
+                          case 'Dashboard':
+                          // Only close drawer.
+                          // HomePageScreen is already visible.
+                            break;
+
+                          case 'Manage Orders':
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const OrderManageScreen(),
+                              ),
+                            );
+                            break;
+
+                          case 'Manage Products':
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const ManageProductsScreen(),
+                              ),
+                            );
+                            break;
+
+                          case 'Offers & Campaign':
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const OffersCampaignScreen(),
+                              ),
+                            );
+                            break;
+
+                          case 'Sales Analytics':
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SalesScreen(),
+                              ),
+                            );
+                            break;
+
+                          case 'Return & Complaints':
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const ProductReturnRefundPage(),
+                              ),
+                            );
+                            break;
+
+                          case 'Payment & Payouts':
+                          // Connect your payment screen here
+                            break;
+
+                          case 'Store Profile':
+                          // Connect your store profile screen here
+                            break;
+
+                          case 'Supports & Help':
+                          // Connect your support screen here
+                            break;
+
+                          case 'Settings':
+                          // Connect your settings screen here
+                            break;
+
+                          case 'Logout':
+                          // Add logout functionality here
+                            break;
+                        }
                       },
                       child: Container(
                         width: double.infinity,
@@ -1153,7 +1266,6 @@ class _HomePageScreenState extends State<HomePageScreen> {
                 ],
               ),
             ),
-
 
 // GROW YOUR BUSINESS CARD
             Padding(

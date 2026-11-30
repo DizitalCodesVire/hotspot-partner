@@ -71,7 +71,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         'gst': '₹180',
         'grandTotal': '₹299',
       },
-      ...widget.order, // order se aaya data fallback ko override karega
+      ...widget.order,
     };
     _status = _data['status'];
   }
