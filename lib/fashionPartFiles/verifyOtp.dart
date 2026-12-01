@@ -28,7 +28,6 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   static const Color borderColor = Color(0xFFE6E0DA);
 
   final TextEditingController phoneController = TextEditingController();
-
   final List<TextEditingController> otpControllers = List.generate(4, (_) => TextEditingController());
   final List<FocusNode> otpFocusNodes = List.generate(4, (_) => FocusNode());
 
@@ -38,6 +37,18 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
   int remainingSeconds = 30;
   Timer? countdownTimer;
+
+  // Responsive width and height helpers.
+  double s(double value) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    return value * (screenWidth / 411).clamp(0.85, 1.25);
+  }
+
+  double v(double value) {
+    final double screenHeight = MediaQuery.of(context).size.height;
+    return value * (screenHeight / 890).clamp(0.80, 1.20);
+  }
+
   void startTimer() {
     countdownTimer?.cancel();
     setState(() {
@@ -76,10 +87,9 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
           !isLoading &&
           !isVerified;
 
-  String get maskedNumber =>
-      widget.contactNumber.substring(
-        widget.contactNumber.length - 4,
-      );
+  String get maskedNumber => widget.contactNumber.substring(
+    widget.contactNumber.length - 4,
+  );
 
   @override
   void dispose() {
@@ -102,7 +112,6 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       );
   }
 
-
   Future<void> verifyOTP() async {
     final String code = otpControllers
         .map((controller) => controller.text.trim())
@@ -110,19 +119,19 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
     final String contact = widget.contactNumber.trim();
 
-    //  Validate OTP
+    // Validate OTP.
     if (!RegExp(r'^\d{4}$').hasMatch(code)) {
       showMessage('Please enter the complete OTP.');
       return;
     }
 
-    //  Validate contact number
+    // Validate contact number.
     if (!RegExp(r'^[6-9]\d{9}$').hasMatch(contact)) {
       showMessage('Please enter a valid contact number.');
       return;
     }
 
-    //  Validate terms
+    // Validate terms.
     if (!agreeTerms) {
       showMessage('Please accept Terms & Conditions.');
       return;
@@ -133,14 +142,17 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     setState(() {
       isLoading = true;
     });
+
     try {
       final Uri url = Uri.parse(
         'https://dizitalcodes.com/api/v1/otp-match',
       );
+
       final Map<String, dynamic> requestBody = {
         'contact': contact,
         'otp': code,
       };
+
       final String? received = widget.receivedOTP?.trim();
 
       debugPrint('OTP VERIFY CALLED');
@@ -218,9 +230,11 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
         );
         return;
       }
+
       setState(() {
         isVerified = true;
       });
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -250,6 +264,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     } else if (value.isEmpty && index > 0) {
       otpFocusNodes[index - 1].requestFocus();
     }
+
     setState(() {
       isVerified = false;
     });
@@ -257,16 +272,16 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
   Widget otpBox(int index) {
     return SizedBox(
-      width: 52,
-      height: 50,
+      width: s(52),
+      height: v(50),
       child: TextField(
         controller: otpControllers[index],
         focusNode: otpFocusNodes[index],
         textAlign: TextAlign.center,
         keyboardType: TextInputType.number,
         maxLength: 1,
-        style: const TextStyle(
-          fontSize: 20,
+        style: TextStyle(
+          fontSize: s(20),
           fontWeight: FontWeight.w600,
         ),
         decoration: InputDecoration(
@@ -277,11 +292,11 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
           fillColor: Colors.white,
           contentPadding: EdgeInsets.zero,
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(s(8)),
             borderSide: const BorderSide(color: borderColor),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(s(8)),
             borderSide: const BorderSide(
               color: orange,
               width: 1.5,
@@ -295,19 +310,21 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final Size screenSize = MediaQuery.of(context).size;
+
     return Scaffold(
       backgroundColor: bgColor,
       resizeToAvoidBottomInset: true,
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(17, 8, 13, 12),
+          padding: EdgeInsets.fromLTRB(s(17), v(8), s(13), v(12)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
                 width: double.infinity,
-                height: 45,
+                height: v(45),
                 child: ElevatedButton(
                   onPressed: isLoading ? null : verifyOTP,
                   style: ElevatedButton.styleFrom(
@@ -317,34 +334,33 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     disabledForegroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(s(6)),
                     ),
                   ),
                   child: isLoading
-                      ? const SizedBox(
-                    height: 21,
-                    width: 21,
-                    child: CircularProgressIndicator(
+                      ? SizedBox(
+                    height: s(21),
+                    width: s(21),
+                    child: const CircularProgressIndicator(
                       color: Colors.white,
                       strokeWidth: 2,
                     ),
                   )
                       : Text(
                     isVerified ? "VERIFIED" : "VERIFY",
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: s(16),
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
+                      letterSpacing: s(0.6),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: v(14)),
             ],
           ),
         ),
       ),
-
       body: Stack(
         children: [
           Positioned(
@@ -352,7 +368,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
             left: 0,
             right: 0,
             child: SizedBox(
-              height: MediaQuery.of(context).size.height * 0.35,
+              height: screenSize.height * 0.35,
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
@@ -386,108 +402,104 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
           SafeArea(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                padding: EdgeInsets.fromLTRB(s(20), v(16), s(20), v(24)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 15),
+                    SizedBox(height: v(15)),
                     Center(
                       child: SizedBox(
-                        height: 165,
-                        width: 165,
+                        height: s(165),
+                        width: s(165),
                         child: ClipOval(
                           child: Image.asset(
                             "assets/images/otp_image.png",
-                            height: 180,
+                            height: s(180),
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
+                    SizedBox(height: v(8)),
+                    Text(
                       "Enter Verification Code",
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: s(20),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
+                    SizedBox(height: v(6)),
+                    Text(
                       "We've sent you a code to verify your Mobile Number",
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: s(15),
                         height: 1.9,
                       ),
                     ),
                     Text(
                       "+91 xxx xxx $maskedNumber",
-                      style: const TextStyle(
-                        fontSize: 15,
+                      style: TextStyle(
+                        fontSize: s(15),
                         fontWeight: FontWeight.w500,
                         height: 1.9,
                       ),
                     ),
-                    const SizedBox(height: 10,),
-                    // otp 4 digit
-
+                    SizedBox(height: v(10)),
                     if (widget.receivedOTP != null) ...[
-                      const SizedBox(height: 4),
+                      SizedBox(height: v(4)),
                       Text.rich(
                         TextSpan(
                           children: [
-                            const TextSpan(
+                            TextSpan(
                               text: "Your OTP is: ",
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: s(16),
                                 fontWeight: FontWeight.w600,
                                 color: Colors.black,
                               ),
                             ),
                             TextSpan(
                               text: widget.receivedOTP!,
-                              style: const TextStyle(
-                                fontSize: 16,
+                              style: TextStyle(
+                                fontSize: s(16),
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFFF07F1D),
+                                color: orange,
                               ),
                             ),
                           ],
                         ),
                       ),
                     ],
-
-                    const SizedBox(height: 22),
-
+                    SizedBox(height: v(22)),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: List.generate(4, (index) {
                         return Padding(
                           padding: EdgeInsets.only(
-                            right: index == 3 ? 0 : 10,
+                            right: index == 3 ? 0 : s(10),
                           ),
                           child: otpBox(index),
                         );
                       }),
                     ),
-                    const SizedBox(height: 30),
+                    SizedBox(height: v(30)),
                     Text(
                       remainingSeconds > 0
                           ? '$remainingSeconds Sec'
                           : '00 Sec',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF888888),
+                      style: TextStyle(
+                        fontSize: s(14),
+                        color: const Color(0xFF888888),
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    SizedBox(height: v(30)),
                     Row(
                       children: [
-                        const Text(
+                        Text(
                           "Don’t get the OTP ",
                           style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF333333),
+                            fontSize: s(14),
+                            color: const Color(0xFF333333),
                           ),
                         ),
                         GestureDetector(
@@ -498,10 +510,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                             );
                           }
                               : null,
-                          child: const Text(
+                          child: Text(
                             "Resend",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: s(16),
                               color: orange,
                               fontWeight: FontWeight.w600,
                             ),

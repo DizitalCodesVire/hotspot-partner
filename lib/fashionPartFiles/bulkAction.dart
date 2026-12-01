@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -82,7 +81,6 @@ class _BulkActionPageState extends State<BulkActionPage> {
   }
 
   // FUNCTIONS
-
   bool get allSelected =>
       products.isNotEmpty &&
           selectedProducts.length == products.length;

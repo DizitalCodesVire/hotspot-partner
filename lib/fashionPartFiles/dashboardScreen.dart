@@ -1,7 +1,8 @@
+import 'package:fashion_partner/foodpartner/dashboard.dart';
 import 'package:flutter/material.dart';
 import 'fashionPageScreen.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+import 'package:fashion_partner/user_provider.dart';
 
 const Color primaryOrange = Color(0xFFF58220);
 const Color pageBackground = Color(0xFFFFF8F2);
@@ -21,14 +22,20 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+
+  double s(double value) {
+    final width = MediaQuery.of(context).size.width;
+    return value * (width / 411).clamp(0.85, 1.25);
+  }
+
+  double v(double value) {
+    final height = MediaQuery.of(context).size.height;
+    return value * (height / 890).clamp(0.80, 1.20);
+  }
+
   int selectedNavIndex = 2;
   final PageController _offerPageController = PageController(viewportFraction: 0.98);
   final PageController _rankPageController = PageController();
-
-  List<Map<String, dynamic>> services = [];
-
-  bool isServicesLoading = true;
-  String? servicesError;
 
   final List<Map<String, dynamic>> bottomItems = [
     {'label': 'Home', 'icon': Icons.home_outlined},
@@ -51,6 +58,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     },
   ];
 
+  bool showAllServices = false;
+
   Widget _rankCard({
     required String title,
     required String points,
@@ -62,24 +71,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required Color titleColor,
   }) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      padding: const EdgeInsets.all(10),
+      margin: EdgeInsets.symmetric(horizontal: s(2)),
+      padding: EdgeInsets.all(s(10)),
       decoration: BoxDecoration(
         color: backgroundColor,
         border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(s(10)),
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 62,
-            height: 62,
+            width: s(62),
+            height: v(62),
             child: Image.asset(
               image,
               fit: BoxFit.contain,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: s(12)),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -92,48 +101,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         title,
                         style: TextStyle(
                           color: titleColor,
-                          fontSize: 16,
+                          fontSize: s(16),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                     Text(
                       points,
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style: TextStyle(
+                        fontSize: s(14),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: v(5)),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(s(10)),
                   child: LinearProgressIndicator(
                     value: progress,
-                    minHeight: 5,
+                    minHeight: v(5),
                     backgroundColor: const Color(0xFFD1DDE0),
                     valueColor: const AlwaysStoppedAnimation<Color>(
                       Color(0xFF15AD78),
                     ),
                   ),
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: v(5)),
                 Text(
                   message,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11),
+                  style: TextStyle(fontSize: s(11)),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 30),
+          SizedBox(width: s(30)),
           GestureDetector(
             onTap: () {
               if (_rankPageController.hasClients) {
                 final currentPage = _rankPageController.page?.round() ?? 0;
-                final nextPage = (currentPage + 1) % 2;_rankPageController.animateToPage(
+                final nextPage = (currentPage + 1) % 2;
+                _rankPageController.animateToPage(
                   nextPage,
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
@@ -141,16 +151,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
               }
             },
             child: Container(
-              height: 30,
-              width: 30,
+              height: v(30),
+              width: s(30),
               decoration: const BoxDecoration(
                 color: Color(0xFF15B58A),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.chevron_right,
                 color: Colors.white,
-                size: 25,
+                size: s(25),
               ),
             ),
           ),
@@ -162,82 +172,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _offerPageController.dispose();
+    _rankPageController.dispose();
     super.dispose();
   }
-
-  bool showAllServices = false;
 
   @override
   void initState() {
     super.initState();
-    fetchDashboardServices();
-  }
 
-  Future<void> fetchDashboardServices() async {
-    final token = widget.bearerToken?.trim();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
 
-    if (token == null || token.isEmpty) {
-      setState(() {
-        isServicesLoading = false;
-        servicesError = 'Authentication token is missing.';
-      });
-      return;
-    }
-    try {
-      final response = await http.get(
-        Uri.parse(
-          'https://dizitalcodes.com/api/v1/fashion/partner-dashboard',
-        ),
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+      context.read<UserProvider>().fetchDashboardServices(
+        tokenOverride: widget.bearerToken,
       );
-      debugPrint('Dashboard API Status: ${response.statusCode}');
-      if (response.statusCode < 200 ||
-          response.statusCode >= 300) {
-        throw Exception(
-          'Dashboard API failed: ${response.statusCode}',
-        );
-      }
-      debugPrint('DASHBOARD RESPONSE: ${response.body}');
-      final decoded = jsonDecode(response.body);
-      if (decoded is! Map ||
-          decoded['success'] != true ||
-          decoded['data'] is! List) {
-        throw Exception('Invalid dashboard response.');
-      }
-      final List<Map<String, dynamic>> loadedServices =
-      (decoded['data'] as List)
-          .whereType<Map>()
-          .map(
-            (item) => Map<String, dynamic>.from(item),
-      )
-          .toList();
-
-      if (!mounted) return;
-      debugPrint('SERVICES LOADED: ${loadedServices.length}');
-      debugPrint('FIRST IMAGE: ${loadedServices.isNotEmpty ? loadedServices.first['image'] : 'No services'}');
-
-      setState(() {
-        services = loadedServices;
-        isServicesLoading = false;
-        servicesError = null;
-      });
-    } catch (e) {
-      debugPrint('Dashboard API Error: $e');
-
-      if (!mounted) return;
-
-      setState(() {
-        isServicesLoading = false;
-        servicesError = 'Unable to load services.';
-      });
-    }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final userProvider = context.watch<UserProvider>();
+    final services = userProvider.dashboardServices;
+    final isServicesLoading = userProvider.isDashboardLoading;
+    final servicesError = userProvider.dashboardError;
     return Scaffold(
       backgroundColor: pageBackground,
       appBar: AppBar(
@@ -245,46 +202,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.menu,
-              size: 25,
-              color: Color(0xFF333333),
+            size: s(25),
+            color: const Color(0xFF333333),
           ),
           onPressed: () {},
         ),
-        title: const Text(
+        title: Text(
           "Hotspot Logo",
           style: TextStyle(
-            color: Color(0xFF333333),
-            fontSize: 18,
+            color: const Color(0xFF333333),
+            fontSize: s(18),
             fontWeight: FontWeight.w700,
           ),
         ),
         actions: [
           IconButton(
             onPressed: () {},
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_none,
-              size: 25,
-              color: Color(0xFF333333),
+              size: s(25),
+              color: const Color(0xFF333333),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: s(8)),
         ],
       ),
-
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+          padding: EdgeInsets.fromLTRB(s(15), 0, s(15), v(20)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // PROMOTIONAL BANNER
               Container(
-                height: 100,
+                height: v(100),
                 width: double.infinity,
-                margin: const EdgeInsets.only(top: 20),
+                margin: EdgeInsets.only(top: v(20)),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -299,10 +255,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Color(0xFFF58220),
                             ],
                           ),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(s(10)),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(s(10)),
                           child: Opacity(
                             opacity: 0.18,
                             child: Image.asset(
@@ -314,56 +270,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                     ),
-
                     Positioned(
-                      right: 8,
+                      right: s(8),
                       bottom: 0,
                       child: Image.asset(
                         "assets/images/shopping.png",
-                        width: 106,
-                        height: 117,
+                        width: s(106),
+                        height: v(117),
                         fit: BoxFit.contain,
                         alignment: Alignment.bottomRight,
                       ),
                     ),
-
                     // Text
                     Padding(
-                      padding: const EdgeInsets.only(
-                        left: 17,
-                        top: 13,
-                        bottom: 12,
-                        right: 125,
+                      padding: EdgeInsets.only(
+                        left: s(17),
+                        top: v(13),
+                        bottom: v(12),
+                        right: s(125),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
+                        children: [
                           Text.rich(
                             TextSpan(
                               text: "Welcome to ",
                               children: [
                                 TextSpan(
                                   text: "HOTSPOT",
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ],
                             ),
                             maxLines: 1,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 14,
+                              fontSize: s(14),
                               height: 1.25,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: v(3)),
                           Text(
                             "Start your Journey India's\nBiggest Brand",
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
-                              fontSize: 16,
+                              fontSize: s(16),
                               height: 1.25,
                             ),
                           ),
@@ -374,114 +330,160 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              const SizedBox(height: 15),
+              SizedBox(height: v(15)),
 
               // SERVICES GRID
               Container(
-                padding: const EdgeInsets.fromLTRB(5, 12, 5, 15),
+                padding: EdgeInsets.fromLTRB(s(5), v(12), s(5), v(15)),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(s(10)),
                 ),
                 child: Column(
                   children: [
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: showAllServices
-                          ? services.length
-                          : (services.length < 8 ? services.length : 8),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 3,
-                        childAspectRatio: 0.92,
-                      ),
-                      itemBuilder: (context, index) {
-                        final service = services[index];
+                    if (isServicesLoading)
+                      const Padding(
+                        padding: EdgeInsets.all(25),
+                        child: CircularProgressIndicator(
+                          color: primaryOrange,
+                        ),
+                      )
+                    else if (servicesError != null)
+                      Padding(
+                        padding: EdgeInsets.all(s(15)),
+                        child: Column(
+                          children: [
+                            Text(
+                              servicesError,
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                            SizedBox(height: v(10)),
+                            ElevatedButton(
+                              onPressed: () {
+                                context.read<UserProvider>().fetchDashboardServices(
+                                  tokenOverride: widget.bearerToken,
+                                );
+                              },
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (services.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Text('No services available.'),
+                        )
+                      else
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: showAllServices
+                              ? services.length
+                              : (services.length < 8 ? services.length : 8),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 4,
+                            mainAxisSpacing: v(8),
+                            crossAxisSpacing: s(3),
+                            childAspectRatio: 0.92,
+                          ),
+                          itemBuilder: (context, index) {
+                            final service = services[index];
 
-                        // Service name API
-                        final apiName = service['role_name']?.toString() ?? '';
+                            final apiName = service['role_name']?.toString() ?? '';
 
-                        final serviceName =
-                        apiName == 'Fashoin' ? 'Fashion' : apiName;
+                            final serviceName =
+                            apiName == 'Fashoin' ? 'Fashion' : apiName;
 
-                        // Service image API
-                        final imageUrl = service['image']?.toString() ?? '';
+                            final imageUrl = service['image']?.toString() ?? '';
 
-                        return InkWell(
-                          onTap: () {
-                            if (serviceName == 'Fashion') {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => FashionPageScreen(
-                                    bearerToken: widget.bearerToken,
-                                    partnerId: widget.profileId?.toString(),
-                                  ),
-                                ),
-                              );
-                            } else {
-                              debugPrint('$serviceName tapped');
-                            }
-                          },
-                          borderRadius: BorderRadius.circular(10),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                height: 55,
-                                width: 55,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFF5F5F5),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: imageUrl.isNotEmpty
-                                    ? Image.network(
-                                  imageUrl,
-                                  width: 35,
-                                  height: 35,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return const Icon(
+                            return InkWell(
+                              onTap: () {
+                                switch (serviceName.toLowerCase()) {
+                                  case 'fashion':
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => FashionPageScreen(
+                                          bearerToken: widget.bearerToken,
+                                          partnerId: widget.profileId?.toString(),
+                                        ),
+                                      ),
+                                    );
+                                    break;
+
+                                  case 'eats':
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => DashboardScreen2(),
+                                      ),
+                                    );
+                                    break;
+
+                                  default:
+                                    Navigator.pop(context);
+                                }
+                              },
+                              borderRadius: BorderRadius.circular(s(10)),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    height: v(55),
+                                    width: s(55),
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFF5F5F5),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: imageUrl.isNotEmpty
+                                        ? Image.network(
+                                      imageUrl,
+                                      width: s(35),
+                                      height: v(35),
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (context, error, stackTrace) {
+                                        return const Icon(
+                                          Icons.image_not_supported_outlined,
+                                          color: Colors.grey,
+                                        );
+                                      },
+                                    )
+                                        : const Icon(
                                       Icons.image_not_supported_outlined,
                                       color: Colors.grey,
-                                    );
-                                  },
-                                )
-                                    : const Icon(
-                                  Icons.image_not_supported_outlined,
-                                  color: Colors.grey,
-                                ),
+                                    ),
+                                  ),
+                                  SizedBox(height: v(5)),
+                                  Text(
+                                    serviceName,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: s(11),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 5),
-                              Text(
-                                serviceName,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                            );
+                          },
+                        ),
 
-                    const SizedBox(height: 5),
+                    SizedBox(height: v(5)),
 
                     // ALL SERVICES BUTTON
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: EdgeInsets.symmetric(horizontal: s(3)),
                       child: SizedBox(
-                        height: 42,
+                        height: v(42),
                         width: double.infinity,
                         child: OutlinedButton(
-                          onPressed: () {
+                          onPressed: isServicesLoading || services.isEmpty
+                              ? null
+                              : () {
                             setState(() {
                               showAllServices = !showAllServices;
                             });
@@ -493,18 +495,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               color: Color(0xFFFFD6B8),
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(40),
+                              borderRadius: BorderRadius.circular(s(40)),
                             ),
                             padding: EdgeInsets.zero,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.grid_view, size: 25),
-                              const SizedBox(width: 9),
+                              Icon(Icons.grid_view, size: s(25)),
+                              SizedBox(width: s(9)),
                               Text(
                                 showAllServices ? 'Show Less' : 'All Services',
-                                style: const TextStyle(fontSize: 17),
+                                style: TextStyle(fontSize: s(17)),
                               ),
                             ],
                           ),
@@ -515,11 +517,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              const SizedBox(height: 15),
+              SizedBox(height: v(15)),
 
               // OFFER CARDS
               SizedBox(
-                height: 72,
+                height: v(72),
                 width: double.infinity,
                 child: PageView.builder(
                   scrollDirection: Axis.horizontal,
@@ -528,7 +530,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   itemBuilder: (context, index) {
                     final offer = offers[index];
                     return Padding(
-                      padding: const EdgeInsets.only(right: 10),
+                      padding: EdgeInsets.only(right: s(10)),
                       child: _offerCard(
                         icon: offer['icon'] as IconData,
                         title: offer['title'] as String,
@@ -539,15 +541,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              const SizedBox(height: 15),
+              SizedBox(height: v(15)),
 
               // GOLD RANK CARD
               SizedBox(
-                height: 100,
+                height: v(100),
                 child: PageView(
                   controller: _rankPageController,
                   children: [
-                    // GOLD RANK CARD
                     _rankCard(
                       title: "GOLD RANK",
                       points: "201 Points",
@@ -558,8 +559,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       borderColor: const Color(0xFFBCE9EE),
                       titleColor: const Color(0xFFE6A300),
                     ),
-
-                    // PLATINUM RANK CARD
                     _rankCard(
                       title: "PLATINUM RANK",
                       points: "301 Points",
@@ -574,47 +573,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: v(12)),
 
               // RECHARGE / PROMOTION BANNER
               Container(
-                height: 82,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
+                height: v(82),
+                padding: EdgeInsets.symmetric(
+                  horizontal: s(9),
+                  vertical: v(5),
                 ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF2E7),
                   border: Border.all(
                     color: const Color(0xFFF4E1D0),
                   ),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(s(10)),
                 ),
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 200,
+                      width: s(200),
                       child: Stack(
                         clipBehavior: Clip.none,
                         alignment: Alignment.centerLeft,
                         children: [
                           Positioned(
-                            left: 35,
-                            bottom: -20,
+                            left: s(35),
+                            bottom: v(-20),
                             child: Image.asset(
                               "assets/images/coupon.png",
-                              width: 115,
-                              height: 55,
+                              width: s(115),
+                              height: v(55),
                               fit: BoxFit.contain,
                             ),
                           ),
                           Positioned(
-                            left: 5,
+                            left: s(5),
                             top: 0,
-                            bottom: -7,
+                            bottom: v(-7),
                             child: Image.asset(
                               "assets/images/mobile.png",
-                              width: 80,
+                              width: s(80),
                               fit: BoxFit.contain,
                               alignment: Alignment.centerLeft,
                             ),
@@ -628,53 +627,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
-                        children: const [
+                        children: [
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               "Recharge on Hotspot",
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: s(14),
                                 color: Colors.black,
                               ),
                             ),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: v(3)),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               "Get a Free Movie Ticket",
                               style: TextStyle(
-                                fontSize: 23,
+                                fontSize: s(23),
                                 height: 1.5,
-                                letterSpacing: 0.2,
+                                letterSpacing: s(0.2),
                                 fontWeight: FontWeight.w400,
                                 fontStyle: FontStyle.italic,
-                                color: Color(0xFF151D85),
+                                color: const Color(0xFF151D85),
                                 shadows: [
                                   Shadow(
                                     color: Colors.black26,
-                                    blurRadius: 3,
-                                    offset: Offset(1, 2),
+                                    blurRadius: s(3),
+                                    offset: Offset(s(1), v(2)),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                          SizedBox(height: 3),
+                          SizedBox(height: v(3)),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text.rich(
                               TextSpan(
                                 text: "Promo Code ",
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: s(14),
                                   color: Colors.black,
                                 ),
                                 children: [
                                   TextSpan(
                                     text: "HSPT123",
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -688,7 +687,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: v(18)),
             ],
           ),
         ),
@@ -701,15 +700,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.08),
-              blurRadius: 12,
-              offset: const Offset(0, -3),
+              blurRadius: s(12),
+              offset: Offset(0, -v(3)),
             ),
           ],
         ),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 64,
+            height: v(64),
             child: Row(
               children: List.generate(bottomItems.length, (index) {
                 final isSelected = selectedNavIndex == index;
@@ -724,35 +723,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                     child: isCenter
                         ? Transform.translate(
-                      offset: const Offset(0, -12),
+                      offset: Offset(0, -v(12)),
                       child: Center(
                         child: Container(
-                          height: 100,
-                          width: 100,
+                          height: v(100),
+                          width: s(100),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.07),
-                                blurRadius: 16,
-                                spreadRadius: 2,
-                                offset: const Offset(0, 3),
+                                blurRadius: s(16),
+                                spreadRadius: s(2),
+                                offset: Offset(0, v(3)),
                               ),
                             ],
                           ),
                           child: Center(
                             child: Container(
-                              height: 36,
-                              width: 36,
+                              height: v(36),
+                              width: s(36),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius:
+                                BorderRadius.circular(s(6)),
                               ),
                               child: Icon(
                                 Icons.grid_view_rounded,
                                 color: primaryOrange,
-                                size: 35,
+                                size: s(35),
                               ),
                             ),
                           ),
@@ -767,13 +767,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: isSelected
                               ? primaryOrange
                               : Colors.grey.shade700,
-                          size: 25,
+                          size: s(25),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: v(2)),
                         Text(
                           bottomItems[index]['label'] as String,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: s(14),
                             fontWeight: FontWeight.w400,
                             color: isSelected
                                 ? primaryOrange
@@ -798,30 +798,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String subtitle,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 8
+      padding: EdgeInsets.symmetric(
+        horizontal: s(15),
+        vertical: v(8),
       ),
       decoration: BoxDecoration(
         color: const Color(0xFFFFE8D6),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(s(10)),
       ),
       child: Row(
         children: [
           Container(
-            height: 36,
-            width: 36,
+            height: v(36),
+            width: s(36),
             decoration: BoxDecoration(
               color: primaryOrange,
-              borderRadius: BorderRadius.circular(50),
+              borderRadius: BorderRadius.circular(s(50)),
             ),
             child: Icon(
               icon,
               color: Colors.white,
-              size: 21,
+              size: s(21),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: s(12)),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -831,18 +831,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
+                  style: TextStyle(
+                    fontSize: s(16),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: v(4)),
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
+                  style: TextStyle(
+                    fontSize: s(16),
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -853,5 +853,4 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
-  }
-
+}

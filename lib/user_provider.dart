@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class UserProvider extends ChangeNotifier {
+  // Dashboard Services API Data
+  List<Map<String, dynamic>> dashboardServices = [];
+
+  bool isDashboardLoading = false;
+  String? dashboardError;
   String? signupId;
   String? profileId;
   String? bearerToken;
@@ -34,6 +41,69 @@ class UserProvider extends ChangeNotifier {
 
   // Color map
   Map<String, String> productColorHexMap = {};
+
+  // DASHBOARD SERVICES API
+  Future<void> fetchDashboardServices({String? tokenOverride}) async {
+    final token = (tokenOverride ?? bearerToken)?.trim();
+
+    if (token == null || token.isEmpty) {
+      dashboardError = 'Authentication token is missing.';
+      isDashboardLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      isDashboardLoading = true;
+      dashboardError = null;
+      notifyListeners();
+
+      final response = await http.get(
+        Uri.parse(
+          'https://dizitalcodes.com/api/v1/fashion/partner-dashboard',
+        ),
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      debugPrint('Dashboard API Status: ${response.statusCode}');
+      debugPrint('Dashboard API Response: ${response.body}');
+
+      if (response.statusCode < 200 ||
+          response.statusCode >= 300) {
+        throw Exception(
+          'Dashboard API failed: ${response.statusCode}',
+        );
+      }
+
+      final decoded = jsonDecode(response.body);
+
+      if (decoded is! Map ||
+          decoded['success'] != true ||
+          decoded['data'] is! List) {
+        throw Exception('Invalid dashboard response.');
+      }
+
+      dashboardServices = (decoded['data'] as List)
+          .whereType<Map>()
+          .map(
+            (item) => Map<String, dynamic>.from(item),
+      )
+          .toList();
+
+      debugPrint(
+        'Dashboard Services Loaded: ${dashboardServices.length}',
+      );
+    } catch (e) {
+      debugPrint('Dashboard API Error: $e');
+      dashboardError = 'Unable to load services.';
+    } finally {
+      isDashboardLoading = false;
+      notifyListeners();
+    }
+  }
 
   void setUserData({
     required String signupId,

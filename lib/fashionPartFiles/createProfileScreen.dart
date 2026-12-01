@@ -26,6 +26,17 @@ class CreateProfileScreen extends StatefulWidget {
 
 class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
+  // Responsive helpers: keep the existing layout proportions on every screen.
+  double s(double value) {
+    final width = MediaQuery.of(context).size.width;
+    return value * (width / 411).clamp(0.85, 1.25);
+  }
+
+  double v(double value) {
+    final height = MediaQuery.of(context).size.height;
+    return value * (height / 890).clamp(0.80, 1.20);
+  }
+
   bool isPasswordVisible = false;
   bool isConfirmPasswordVisible = false;
   static const Color bgColor = Color(0xFFFFF7F0);
@@ -49,11 +60,11 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
       isScrollControlled: false,
       builder: (sheetContext) {
         return Container(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 60),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.fromLTRB(s(20), v(20), s(20), v(60)),
+          decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(22),
+              top: Radius.circular(s(22)),
             ),
           ),
           child: Column(
@@ -64,20 +75,20 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(sheetContext),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
-                      size: 25,
+                      size: s(25),
                       color: Colors.black,
                     ),
                   ),
-                  const SizedBox(width: 18),
+                  SizedBox(width: s(18)),
 
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       textAlign: TextAlign.center,
                       "Profile Picture",
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: s(18),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -90,12 +101,12 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         builder: (dialogContext) {
                           return AlertDialog(
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(s(16)),
                             ),
-                            title: const Text(
+                            title: Text(
                               "Remove profile picture?",
                               style: TextStyle(
-                                fontSize: 18,
+                                fontSize: s(18),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -104,11 +115,11 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                 onPressed: () {
                                   Navigator.pop(dialogContext);
                                 },
-                                child: const Text(
+                                child: Text(
                                   "Cancel",
                                   style: TextStyle(
-                                      color: Colors.grey,
-                                    fontSize: 15,
+                                    color: Colors.grey,
+                                    fontSize: s(15),
                                   ),
                                 ),
                               ),
@@ -120,11 +131,11 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                   Navigator.pop(dialogContext);
                                   Navigator.pop(sheetContext);
                                 },
-                                child: const Text(
+                                child: Text(
                                   "Remove",
                                   style: TextStyle(
-                                      color: Color(0xFFF58220),
-                                    fontSize: 15,
+                                    color: Color(0xFFF58220),
+                                    fontSize: s(15),
                                   ),
                                 ),
                               ),
@@ -133,27 +144,27 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                         },
                       );
                     },
-                    child: const Icon(
+                    child: Icon(
                       Icons.delete_outline,
-                      size: 25,
+                      size: s(25),
                       color: Color(0xFFF58220),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
               const Divider(),
-              const SizedBox(height: 12),
+              SizedBox(height: v(12)),
 
               // Camera option
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.camera_alt_outlined,
                   color: orange,
-                  size: 26,
+                  size: s(26),
                 ),
-                title: const Text("Camera"),
+                title: Text("Camera"),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   pickImage(ImageSource.camera);
@@ -162,12 +173,12 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
               // Gallery option
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.photo_library_outlined,
                   color: orange,
-                  size: 26,
+                  size: s(26),
                 ),
-                title: const Text("Gallery"),
+                title: Text("Gallery"),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   pickImage(ImageSource.gallery);
@@ -368,7 +379,6 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
               'Profile created successfully',
         );
 
-
         final profileId = decoded['data']?['id'];
 
         debugPrint('FASHION PROFILE ID: $profileId');
@@ -438,9 +448,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
       body: Stack(
         children: [
           Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
+            top: v(0),
+            left: s(0),
+            right: s(0),
             child: SizedBox(
               height: MediaQuery.of(context).size.height * 0.35,
               width: double.infinity,
@@ -457,7 +467,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                   ),
 
                   Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -477,70 +487,67 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
           SafeArea(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  16,
-                  20,
-                  24,
-                ),
+                padding: EdgeInsets.fromLTRB(s(20), v(16), s(20), v(24)),
 
                 child: Column(
                   children: [
                     // TOP CONTENT
-                    const SizedBox(height: 20),
+                    SizedBox(height: v(20)),
 
-                    const Text(
+                    Text(
                       "Create your Profile",
                       style: TextStyle(
-                        fontSize: 25,
+                        fontSize: s(25),
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF333333),
                       ),
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: v(10)),
 
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 25),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: s(25)),
                       child: Text(
                         "Complete your profile and explore a world of connections",
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: s(14),
                           color: Color(0xFF757575),
                           height: 1.4,
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 30),
+                    SizedBox(height: v(30)),
 
                     // PROFILE IMAGE
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                          width: 110,
-                          height: 110,
+                          width: s(100),
+                          height: v(100),
                           decoration: BoxDecoration(
+                            color: Colors.white,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: orange,
-                              width: 1.5,
+                              color: const Color(0xFFED8023),
+                              width: s(2),
                             ),
                           ),
-
                           child: ClipOval(
                             child: profileImage != null
                                 ? Image.file(
                               profileImage!,
+                              width: s(100),
+                              height: v(100),
                               fit: BoxFit.cover,
                             )
-                                : Container(
-                              color: Colors.white,
-                              child: Image.asset(
-                                "assets/images/person.png",
-                              ),
+                                : Image.asset(
+                              "assets/images/person.png",
+                              width: s(100),
+                              height: v(100),
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),
@@ -552,15 +559,15 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                           child: GestureDetector(
                             onTap: showProfilePictureOptions,
                             child: Container(
-                              width: 30,
-                              height: 30,
-                              decoration: const BoxDecoration(
+                              width: s(30),
+                              height: v(30),
+                              decoration: BoxDecoration(
                                 color: orange,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.edit,
-                                size: 20,
+                                size: s(20),
                                 color: Colors.white,
                               ),
                             ),
@@ -569,73 +576,69 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: v(10)),
 
                     // ACCOUNT SECTION
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: s(13), ),
 
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
 
-                          const SizedBox(height: 5),
+                          SizedBox(height: v(5)),
 
-                          const Text(
+                          Text(
                             "Account",
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: s(20),
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF3D3D3D),
                             ),
                           ),
-                          const SizedBox(height: 10,),
+                          SizedBox(height: v(10),),
 
-                          const Text(
+                          Text(
                             "Add your details to create your profile and\nstart connecting on ConnectMe." ,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: s(14),
                               height: 1.3,
                               color: Color(0xFF666666),
                             ),
                           ),
 
-                          const SizedBox(height: 25,),
+                          SizedBox(height: v(25),),
 
                           // NAME
                           TextField(
                             controller: nameController,
                             decoration: InputDecoration(
                               hintText: "Enter Your Name",
-                              prefixIcon: const Icon(Icons.person),
+                              prefixIcon: Icon(Icons.person),
                               filled: true,
                               fillColor: Colors.white,
                               contentPadding:
-                              const EdgeInsets.symmetric(
-                                vertical: 14,
-                              ),
+                              EdgeInsets.symmetric(vertical: v(14), ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius:
-                                BorderRadius.circular(10),
+                                BorderRadius.circular(s(10)),
                                 borderSide:
-                                const BorderSide(
+                                BorderSide(
                                   color: borderColor,
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius:
-                                BorderRadius.circular(10),
+                                BorderRadius.circular(s(10)),
                                 borderSide:
-                                const BorderSide(
+                                BorderSide(
                                   color: orange,
                                 ),
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: 12,),
+                          SizedBox(height: v(12),),
 
                           // MOBILE NUMBER
                           TextField(
@@ -644,29 +647,27 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             maxLength: 10,
                             decoration: InputDecoration(
                               hintText: "Enter Mobile Number",
-                              prefixIcon: const Icon(Icons.smartphone_rounded),
+                              prefixIcon: Icon(Icons.smartphone_rounded),
                               filled: true,
                               fillColor: Colors.white,
                               counterText: "",
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                              ),
+                              contentPadding: EdgeInsets.symmetric(vertical: v(14), ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
+                                borderRadius: BorderRadius.circular(s(10)),
+                                borderSide: BorderSide(
                                   color: borderColor,
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
+                                borderRadius: BorderRadius.circular(s(10)),
+                                borderSide: BorderSide(
                                   color: orange,
                                 ),
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: 12,),
+                          SizedBox(height: v(12),),
 
                           // EMAIL
                           TextField(
@@ -674,42 +675,40 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
                               hintText: "Enter Email I'd",
-                              prefixIcon: const Icon(Icons.email_outlined),
+                              prefixIcon: Icon(Icons.email_outlined),
                               filled: true,
                               fillColor: Colors.white,
                               contentPadding:
-                              const EdgeInsets.symmetric(
-                                vertical: 14,
-                              ),
+                              EdgeInsets.symmetric(vertical: v(14), ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius:
-                                BorderRadius.circular(10),
+                                BorderRadius.circular(s(10)),
                                 borderSide:
-                                const BorderSide(
+                                BorderSide(
                                   color: borderColor,
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius:
-                                BorderRadius.circular(10),
+                                BorderRadius.circular(s(10)),
                                 borderSide:
-                                const BorderSide(
+                                BorderSide(
                                   color: orange,
                                 ),
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: 12,),
+                          SizedBox(height: v(12),),
 
                           Text(
                             "Security",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: s(16),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 12,),
+                          SizedBox(height: v(12),),
 
                           // PASSWORD
                           TextField(
@@ -717,22 +716,19 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             obscureText: !isPasswordVisible,
                             decoration: InputDecoration(
                               hintText: "Enter Your Password",
-                              prefixIcon: const Icon(Icons.lock_open_rounded),
+                              prefixIcon: Icon(Icons.lock_open_rounded),
                               filled: true,
                               fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                                horizontal: 12,
-                              ),
+                              contentPadding: EdgeInsets.symmetric(vertical: v(14), horizontal: s(12), ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
+                                borderRadius: BorderRadius.circular(s(10)),
+                                borderSide: BorderSide(
                                   color: borderColor,
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
+                                borderRadius: BorderRadius.circular(s(10)),
+                                borderSide: BorderSide(
                                   color: orange,
                                 ),
                               ),
@@ -752,7 +748,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                           ),
 
-                          const SizedBox(height: 12,),
+                          SizedBox(height: v(12),),
 
                           // CONFIRM PASSWORD
                           TextField(
@@ -762,19 +758,16 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                               hintText: "Confirm Your Password",
                               filled: true,
                               fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                                horizontal: 12,
-                              ),
+                              contentPadding: EdgeInsets.symmetric(vertical: v(14), horizontal: s(12), ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
+                                borderRadius: BorderRadius.circular(s(10)),
+                                borderSide: BorderSide(
                                   color: borderColor,
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
+                                borderRadius: BorderRadius.circular(s(10)),
+                                borderSide: BorderSide(
                                   color: orange,
                                 ),
                               ),
@@ -794,11 +787,11 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             ),
                           ),
 
-                          const SizedBox(height: 35,),
+                          SizedBox(height: v(35),),
 
                           SizedBox(
                             width: double.infinity,
-                            height: 45,
+                            height: v(45),
                             child: ElevatedButton(
                               onPressed: isLoading ? null : createProfile,
 
@@ -809,25 +802,25 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                 disabledForegroundColor: Colors.white,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(s(10)),
                                 ),
                               ),
 
                               child: isLoading
-                                  ? const SizedBox(
-                                height: 21,
-                                width: 21,
+                                  ? SizedBox(
+                                height: v(21),
+                                width: s(21),
                                 child: CircularProgressIndicator(
                                   color: Colors.white,
-                                  strokeWidth: 2,
+                                  strokeWidth: s(2),
                                 ),
                               )
-                                  : const Text(
+                                  : Text(
                                 "NEXT",
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: s(16),
                                   fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.6,
+                                  letterSpacing: s(0.6),
                                 ),
                               ),
                             ),
@@ -845,3 +838,4 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
     );
   }
 }
+

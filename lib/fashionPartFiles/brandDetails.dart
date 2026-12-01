@@ -20,6 +20,17 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
   static const Color background = Color(0xFFF2F2F2);
   static const Color border = Color(0xFFF3D5C0);
 
+  // Responsive dimensions based on the device screen size.
+  double s(double value) {
+    final double width = MediaQuery.of(context).size.width;
+    return value * (width / 411).clamp(0.85, 1.25);
+  }
+
+  double v(double value) {
+    final double height = MediaQuery.of(context).size.height;
+    return value * (height / 890).clamp(0.80, 1.20);
+  }
+
   final brandController = TextEditingController();
   final skuController = TextEditingController();
   final sellingPriceController = TextEditingController();
@@ -227,7 +238,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
       if (compressedFile == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Logo size 200 KB se kam nahi ho paaya.'),
+            content: Text('Unable to reduce the logo size below 200 KB.'),
           ),
         );
         return;
@@ -261,11 +272,11 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         return Container(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 55),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.fromLTRB(s(20), v(20), s(20), v(55)),
+          decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(22),
+              top: Radius.circular(s(22)),
             ),
           ),
           child: Column(
@@ -275,18 +286,18 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(sheetContext),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
-                      size: 25,
+                      size: s(25),
                       color: Colors.black,
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       "Brand Logo",
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: s(18),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -299,27 +310,27 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                         });
                         Navigator.pop(sheetContext);
                       },
-                      child: const Icon(
+                      child: Icon(
                         Icons.delete_outline,
-                        size: 25,
+                        size: s(25),
                         color: Color(0xFFF58220),
                       ),
                     )
                   else
-                    const SizedBox(width: 25),
+                    SizedBox(width: s(25)),
                 ],
               ),
-              const SizedBox(height: 15),
+              SizedBox(height: v(15)),
               const Divider(),
-              const SizedBox(height: 10),
+              SizedBox(height: v(10)),
 
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.camera_alt_outlined,
                   color: Color(0xFFF58220),
-                  size: 26,
+                  size: s(26),
                 ),
-                title: const Text("Camera"),
+                title: Text("Camera"),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   pickLogo(ImageSource.camera);
@@ -327,12 +338,12 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
               ),
 
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.photo_library_outlined,
                   color: Color(0xFFF58220),
-                  size: 26,
+                  size: s(26),
                 ),
-                title: const Text("Gallery"),
+                title: Text("Gallery"),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   pickLogo(ImageSource.gallery);
@@ -375,12 +386,12 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
           builder: (context, sheetSetState) {
             return Center(
               child: Container(
-                width: 330,
-                height: 470,
-                padding: const EdgeInsets.all(10),
+                width: MediaQuery.of(context).size.width * 0.85,
+                height: MediaQuery.of(context).size.height * 0.62,
+                padding: EdgeInsets.all(s(10)),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(s(10)),
                 ),
                 child: Column(
                   children: [
@@ -396,13 +407,13 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                             value: selected,
                             activeColor: orange,
                             contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 5),
+                            EdgeInsets.symmetric(horizontal: s(5)),
                             title: Text(
                               category,
-                              style: const TextStyle(fontSize: 14),
+                              style: TextStyle(fontSize: s(14)),
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(s(10)),
                             ),
                             onChanged: (checked) {
                               sheetSetState(() {
@@ -414,17 +425,17 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 15),
+                    SizedBox(height: v(15)),
                     SizedBox(
                       width: double.infinity,
-                      height: 45,
+                      height: v(45),
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: orange,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(s(10)),
                           ),
                         ),
                         onPressed: () {
@@ -449,7 +460,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                             },
                           );
                         },
-                        child: const Text(
+                        child: Text(
                           "DONE",
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
@@ -577,56 +588,56 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
               return FractionallySizedBox(
                 heightFactor: 0.65,
                 child: Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(20),
+                      top: Radius.circular(s(20)),
                     ),
                   ),
                   child: SafeArea(
                     top: false,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        15, 12, 15, 12,
+                      padding: EdgeInsets.fromLTRB(
+                        s(15), v(12), s(15), v(12),
                       ),
                       child: Column(
                         children: [
                           Container(
-                            width: 80,
-                            height: 5,
+                            width: s(80),
+                            height: v(5),
                             decoration: BoxDecoration(
                               color: Colors.black12,
-                              borderRadius: BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(s(5)),
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          SizedBox(height: v(20)),
 
-                          const Text(
+                          Text(
                             "Select your sub-Category",
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: s(18),
                               fontWeight: FontWeight.w700,
                               color: Colors.black,
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          SizedBox(height: v(20)),
 
                           Expanded(
                             child: ListView.separated(
                               padding: EdgeInsets.zero,
                               itemCount: options.length,
                               separatorBuilder: (context, index) =>
-                              const SizedBox(height: 10),
+                                  SizedBox(height: v(10)),
                               itemBuilder: (context, index) {
                                 final item = options[index];
                                 final isSelected =
                                 tempSelected.contains(item);
 
                                 return InkWell(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(s(10)),
                                   onTap: () {
                                     sheetSetState(() {
                                       if (tempSelected.contains(item)) {
@@ -646,13 +657,11 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                                     duration: const Duration(
                                       milliseconds: 150,
                                     ),
-                                    height: 57,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
+                                    height: v(57),
+                                    padding: EdgeInsets.symmetric(horizontal: s(10)),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(s(10)),
                                       border: Border.all(
                                         color: isSelected
                                             ? orange
@@ -662,16 +671,16 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                                       boxShadow: [
                                         BoxShadow(
                                           color: Colors.black.withOpacity(0.035),
-                                          blurRadius: 6,
-                                          offset: const Offset(0, 2),
+                                          blurRadius: s(6),
+                                          offset: Offset(s(0), v(2)),
                                         ),
                                       ],
                                     ),
                                     child: Row(
                                       children: [
                                         Container(
-                                          width: 35,
-                                          height: 35,
+                                          width: s(35),
+                                          height: v(35),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFFFF1E5),
                                             shape: BoxShape.circle,
@@ -683,19 +692,19 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                                             child: Image.asset(
                                               "assets/images/categoryImage.png",
                                               fit: BoxFit.cover,
-                                              width: 35,
-                                              height: 35,
+                                              width: s(35),
+                                              height: v(35),
                                             ),
                                           ),
                                         ),
 
-                                        const SizedBox(width: 15),
+                                        SizedBox(width: s(15)),
 
                                         Expanded(
                                           child: Text(
                                             item,
-                                            style: const TextStyle(
-                                              fontSize: 15,
+                                            style: TextStyle(
+                                              fontSize: s(15),
                                               color: Colors.black87,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -703,15 +712,15 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                                         ),
 
                                         SizedBox(
-                                          width: 25,
-                                          height: 30,
+                                          width: s(25),
+                                          height: v(30),
                                           child: Checkbox(
                                             value: isSelected,
                                             activeColor: orange,
                                             checkColor: Colors.white,
-                                            side: const BorderSide(
+                                            side: BorderSide(
                                               color: Color(0xFFD6D6D6),
-                                              width: 1,
+                                              width: s(1),
                                             ),
                                             materialTapTargetSize:
                                             MaterialTapTargetSize.shrinkWrap,
@@ -746,11 +755,11 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          SizedBox(height: v(20)),
 
                           SizedBox(
                             width: double.infinity,
-                            height: 45,
+                            height: v(45),
                             child: ElevatedButton(
                               onPressed: () {
                                 setState(() {
@@ -770,13 +779,13 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                                 foregroundColor: Colors.white,
                                 elevation: 1,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(s(10)),
                                 ),
                               ),
-                              child: const Text(
+                              child: Text(
                                 "DONE",
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: s(16),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -808,23 +817,23 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
   // Heading text
   Widget heading(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: EdgeInsets.only(bottom: v(9)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             text,
-            style: const TextStyle(
-              fontSize: 16,
+            style: TextStyle(
+              fontSize: s(16),
               fontWeight: FontWeight.w700,
               color: Colors.black,
             ),
           ),
-          const SizedBox(height: 5),
-          const SizedBox(
-            width: 50,
+          SizedBox(height: v(5)),
+          SizedBox(
+            width: s(50),
             child: Divider(
-              height: 3,
+              height: v(3),
               thickness: 3,
               color: orange,
             ),
@@ -843,7 +852,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
     int maxLines = 1,
   }) {
     return SizedBox(
-      height: 55,
+      height: v(55),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -856,7 +865,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
               duration: const Duration(milliseconds: 160),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(s(10)),
                 border: Border.all(
                   color: focusNode.hasFocus
                       ? orange
@@ -867,9 +876,9 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                     ? [
                   BoxShadow(
                     color: orange.withOpacity(0.12),
-                    blurRadius: 7,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 2),
+                    blurRadius: s(7),
+                    spreadRadius: s(1),
+                    offset: Offset(s(0), v(2)),
                   ),
                 ]
                     : [],
@@ -879,17 +888,17 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 focusNode: focusNode,
                 keyboardType: keyboardType,
                 maxLines: maxLines,
-                style: const TextStyle(fontSize: 14),
+                style: TextStyle(fontSize: s(14)),
                 decoration: InputDecoration(
                   // labelText: label.isEmpty ? null : label,
                   hintText: hint,
-                  hintStyle: const TextStyle(
-                    fontSize: 14,
+                  hintStyle: TextStyle(
+                    fontSize: s(14),
                     color: Colors.black45,
                   ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 10,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: s(10),
+                    vertical: v(10),
                   ),
                   border: InputBorder.none,
                   isDense: true,
@@ -902,19 +911,19 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
               left: 15,
               top: 0,
               child: Container(
-                height: 15,
-                padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+                height: v(15),
+                padding: EdgeInsets.fromLTRB(s(8), v(2), s(8), v(2)),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(s(5)),
                 ),
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: s(12),
                     color: Colors.black,
                     height: 1,
                   ),
@@ -929,33 +938,33 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
   // Category card box
   Widget categoryChip(String category, String item) {
     return Container(
-      margin: const EdgeInsets.only(right: 10, bottom: 8),
-      padding: const EdgeInsets.only(left: 10, right: 10, top: 8, bottom: 8),
+      margin: EdgeInsets.only(right: s(10), bottom: v(8)),
+      padding: EdgeInsets.only(left: s(10), top: v(8), right: s(10), bottom: v(8)),
       decoration: BoxDecoration(
         color: const Color(0xFFF5F2EF),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(s(10)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             item,
-            style: const TextStyle(fontSize: 13,
-            fontWeight: FontWeight.w500,
+            style: TextStyle(fontSize: s(13),
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: s(10)),
           InkWell(
             onTap: () {
               setState(() {
                 selectedCategories[category]?.remove(item);
               });
             },
-            child: const Padding(
-              padding: EdgeInsets.all(4),
+            child: Padding(
+              padding: EdgeInsets.all(s(4)),
               child: Icon(
                 Icons.close,
-                size: 16,
+                size: s(16),
                 color: orange,
               ),
             ),
@@ -969,16 +978,16 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
     final items = selectedCategories[category] ?? [];
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(10),
+      margin: EdgeInsets.only(bottom: v(8)),
+      padding: EdgeInsets.all(s(10)),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(s(10)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            blurRadius: s(6),
+            offset: Offset(s(0), v(2)),
           ),
         ],
       ),
@@ -990,8 +999,8 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
               Expanded(
                 child: Text(
                   category,
-                  style: const TextStyle(
-                    fontSize: 15,
+                  style: TextStyle(
+                    fontSize: s(15),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1008,18 +1017,18 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                     }
                   });
                 },
-                child: const Text(
+                child: Text(
                   "Remove",
                   style: TextStyle(
                     color: orange,
-                    fontSize: 15,
+                    fontSize: s(15),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: v(20)),
           Wrap(
             children: items.map((item) {
               return categoryChip(category, item);
@@ -1029,20 +1038,20 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: () => openSubcategorySheet(category),
-              icon: const Icon(Icons.add,
-                  size: 20,
+              icon: Icon(Icons.add,
+                  size: s(20),
                   fontWeight: FontWeight.bold),
-              label: const Text(
+              label: Text(
                 "Add subcategory",
                 style: TextStyle(
-                    fontSize: 15,
+                    fontSize: s(15),
                     fontWeight: FontWeight.bold
                 ),
               ),
               style: TextButton.styleFrom(
                 foregroundColor: orange,
                 padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 35),
+                minimumSize: Size(0, 35),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
@@ -1054,30 +1063,30 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
 
   Widget marketplaceRow(String name) {
     return SizedBox(
-      height: 36,
+      height: v(36),
       child: Row(
         children: [
           Expanded(
             child: Text(
               name,
-              style: const TextStyle(
-                fontSize: 15,
+              style: TextStyle(
+                fontSize: s(15),
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
           // E-commerce detail
           SizedBox(
-            height: 24,
-            width: 24,
+            height: v(24),
+            width: s(24),
             child: Checkbox(
               value: marketplaces[name],
               activeColor: orange,
-              side: const BorderSide(
+              side: BorderSide(
                 color: Colors.black26,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(s(4)),
               ),
               onChanged: (value) {
                 setState(() {
@@ -1285,10 +1294,10 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: const Text(
+        title: Text(
           "Brand Details",
           style: TextStyle(
-            fontSize: 16,
+            fontSize: s(16),
             color: Colors.black,
             fontWeight: FontWeight.w600,
           ),
@@ -1297,26 +1306,26 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(15, 13, 15, 13),
+          padding: EdgeInsets.fromLTRB(s(15), v(13), s(15), v(13)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               heading("Your Brand"),
-              const Text(
+              Text(
                 "(Max file size 200kb)",
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: s(16),
                   color: Colors.black54,
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: v(10)),
               inputBox(
                 hint: "Enter your brand",
                 controller: brandController,
                 focusNode: brandFocus,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
 
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1324,11 +1333,11 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                   GestureDetector(
                     onTap: showLogoOptions,
                     child: Container(
-                      width: 60,
-                      height: 60,
+                      width: s(60),
+                      height: v(60),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(s(10)),
                         border: Border.all(
                           color: Colors.black12,
                         ),
@@ -1338,26 +1347,26 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                         children: [
                           if (logoFile != null)
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(s(10)),
                               child: Image.file(
                                 logoFile!,
-                                width: 60,
-                                height: 60,
+                                width: s(60),
+                                height: v(60),
                                 fit: BoxFit.cover,
                               ),
                             ),
                           if (logoFile == null)
-                            const Center(
+                            Center(
                               child: Icon(
                                 Icons.add_circle,
-                                size: 25,
+                                size: s(25),
                                 color: orange,
                               ),
                             ),
                           if (logoFile != null)
                             Positioned(
-                              top: -7,
-                              right: -7,
+                              top: -v(7),
+                              right: -s(7),
                               child: GestureDetector(
                                 onTap: () {
                                   setState(() {
@@ -1365,19 +1374,19 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                                   });
                                 },
                                 child: Container(
-                                  width: 21,
-                                  height: 21,
+                                  width: s(21),
+                                  height: v(21),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     shape: BoxShape.circle,
                                     border: Border.all(
                                       color: orange,
-                                      width: 1,
+                                      width: s(1),
                                     ),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.close,
-                                    size: 15,
+                                    size: s(15),
                                     color: orange,
                                   ),
                                 ),
@@ -1387,11 +1396,11 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  const Text(
+                  SizedBox(height: v(5)),
+                  Text(
                     "Brand Logo",
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: s(14),
                       fontWeight: FontWeight.w500,
                       color: Colors.black,
                     ),
@@ -1399,10 +1408,10 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 ],
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
               heading("Category you sell"),
 
-              const SizedBox(height: 16,),
+              SizedBox(height: v(16),),
 
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1414,19 +1423,19 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                       });
                     },
                     child: Container(
-                      height: 45,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      height: v(45),
+                      padding: EdgeInsets.symmetric(horizontal: s(10)),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(s(10)),
                         border: Border.all(
                           color: const Color(0x66ED8023),
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: orange.withOpacity(0.08),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
+                            blurRadius: s(6),
+                            offset: Offset(s(0), v(2)),
                           ),
                         ],
                       ),
@@ -1437,28 +1446,28 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                               clipBehavior: Clip.none,
                               children: [
                                 Positioned(
-                                  top: -15,
+                                  top: -v(15),
                                   left: 0,
                                   child: Container(
-                                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                                    padding: EdgeInsets.fromLTRB(s(8), v(0), s(8), v(0)),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
-                                      borderRadius: BorderRadius.circular(5),
+                                      borderRadius: BorderRadius.circular(s(5)),
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       "Select Primary Category",
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: s(12),
                                       ),
                                     ),
                                   ),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 5),
+                                  padding: EdgeInsets.only(top: v(5)),
                                   child: Text(
                                     primaryCategory ?? 'Select',
-                                    style: const TextStyle(
-                                      fontSize: 14,
+                                    style: TextStyle(
+                                      fontSize: s(14),
                                       color: Colors.black45,
                                     ),
                                   ),
@@ -1470,7 +1479,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                             showCategoryOptions
                                 ? Icons.keyboard_arrow_up
                                 : Icons.keyboard_arrow_down,
-                            size: 25,
+                            size: s(25),
                             color: Colors.black54,
                           ),
                         ],
@@ -1480,122 +1489,122 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
 
                   // Category list TextField
                   if (showCategoryOptions) ...[
-                    const SizedBox(height: 6),
+                    SizedBox(height: v(6)),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(10),
+                      padding: EdgeInsets.all(s(10)),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(s(10)),
                         // border: Border.all(
                         //   color: const Color(0x66ED8023),
                         // ),
                         boxShadow: [
                           BoxShadow(
                             color: orange.withOpacity(0.08),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
+                            blurRadius: s(6),
+                            offset: Offset(s(0), v(2)),
                           ),
                         ],
                       ),
-                        child: Container(
-                          width: 300,
-                          height: 420,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: categories.map((category) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4),
-                                  child: InkWell(
-                                    onTap: () {
-                                      setState(() {
-                                        primaryCategory = category;
-                                        showCategoryOptions = false;
-                                      });
+                      child: Container(
+                        width: double.infinity,
+                        height: MediaQuery.of(context).size.height * 0.48,
+                        padding: EdgeInsets.all(s(10)),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(s(10)),
+                        ),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: categories.map((category) {
+                              return Padding(
+                                padding: EdgeInsets.symmetric(vertical: v(4)),
+                                child: InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      primaryCategory = category;
+                                      showCategoryOptions = false;
+                                    });
 
-                                      openSubcategorySheet(category);
-                                    },
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            category,
-                                            style: const TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w500,
-                                              color: Color(0x99000000),
-                                            ),
+                                    openSubcategorySheet(category);
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          category,
+                                          style: TextStyle(
+                                            fontSize: s(15),
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0x99000000),
                                           ),
                                         ),
-                                        Radio<String>(
-                                          value: category,
-                                          groupValue: primaryCategory,
-                                          activeColor: orange,
-                                          materialTapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                          onChanged: (value) {
-                                            if (value == null) return;
+                                      ),
+                                      Radio<String>(
+                                        value: category,
+                                        groupValue: primaryCategory,
+                                        activeColor: orange,
+                                        materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                        onChanged: (value) {
+                                          if (value == null) return;
 
-                                            setState(() {
-                                              primaryCategory = value;
-                                              showCategoryOptions = false;
-                                            });
+                                          setState(() {
+                                            primaryCategory = value;
+                                            showCategoryOptions = false;
+                                          });
 
-                                            openSubcategorySheet(value);
-                                          },
-                                        ),
-                                      ],
-                                    ),
+                                          openSubcategorySheet(value);
+                                        },
+                                      ),
+                                    ],
                                   ),
-                                );
-                              }).toList(),
-                            ),
+                                ),
+                              );
+                            }).toList(),
                           ),
                         ),
+                      ),
                     ),
                   ],
                 ],
               ),
-              const SizedBox(height: 15),
+              SizedBox(height: v(15)),
 
               ...selectedCategories.keys.toList().map(categoryCard),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
               heading("Business & E-Commerce Details"),
-              const Text(
+              Text(
                 "Enter Number of SKUs sold, average selling price and "
                     "online business details.",
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: s(14),
                   height: 1.35,
                 ),
               ),
-              const SizedBox(height: 15),
+              SizedBox(height: v(15)),
 
               Container(
                 width: double.infinity,
-                height: 62,
-                padding: const EdgeInsets.all(10),
+                height: v(62),
+                padding: EdgeInsets.all(s(10)),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE4F2DC),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(s(10)),
                   border: Border.all(
                     color: const Color(0xFFC9E4B9),
                   ),
                 ),
-                child: const Text.rich(
+                child: Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
                         text: "Sellers who filled this section had ",
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: s(15),
                           fontWeight: FontWeight.w400,
                           height: 1.3,
                           letterSpacing: 0.45,
@@ -1605,7 +1614,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                       TextSpan(
                         text: "80% chance of selection.",
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: s(15),
                           fontWeight: FontWeight.w600,
                           height: 1.0,
                           letterSpacing: 0,
@@ -1617,7 +1626,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 ),
               ),
 
-              const SizedBox(height: 30),
+              SizedBox(height: v(30)),
 
               inputBox(
                 label: "Total SKU",
@@ -1627,7 +1636,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 keyboardType: TextInputType.number,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
 
               inputBox(
                 label: "Average Selling Price",
@@ -1637,7 +1646,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 keyboardType: TextInputType.number,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
 
               inputBox(
                 label: "Online Business %",
@@ -1647,13 +1656,13 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 keyboardType: TextInputType.number,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
 
               heading("Business & E-Commerce Details"),
 
               ...marketplaces.keys.map(marketplaceRow),
 
-              const SizedBox(height: 30),
+              SizedBox(height: v(30)),
 
               inputBox(
                 label: "Brand instagram link page rune by you",
@@ -1662,7 +1671,7 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 focusNode: instagramFocus,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: v(20)),
 
               inputBox(
                 label: "Brand website url run by you",
@@ -1671,11 +1680,11 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                 focusNode: websiteFocus,
               ),
 
-              const SizedBox(height: 30),
+              SizedBox(height: v(30)),
 
               SizedBox(
                 width: double.infinity,
-                height: 45,
+                height: v(45),
                 child: ElevatedButton(
                   onPressed: submitForm,
                   style: ElevatedButton.styleFrom(
@@ -1683,13 +1692,13 @@ class _BrandDetailsScreenState extends State<BrandDetailsScreen> {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(s(10)),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     "SUBMIT",
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: s(16),
                       fontWeight: FontWeight.w700,
                     ),
                   ),

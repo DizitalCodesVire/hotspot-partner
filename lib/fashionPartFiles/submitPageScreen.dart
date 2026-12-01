@@ -5,6 +5,16 @@ class SubmitPageScreen extends StatelessWidget {
 
   static const Color orange = Color(0xFFF58220);
 
+  double s(BuildContext context, double value) {
+    final width = MediaQuery.of(context).size.width;
+    return value * (width / 411).clamp(0.85, 1.25);
+  }
+
+  double v(BuildContext context, double value) {
+    final height = MediaQuery.of(context).size.height;
+    return value * (height / 890).clamp(0.80, 1.20);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -12,73 +22,76 @@ class SubmitPageScreen extends StatelessWidget {
       body: SafeArea(
         child: Stack(
           children: [
+            // Back button
             Positioned(
-              top: 8,
-              left: 8,
+              top: v(context, 8),
+              left: s(context, 8),
               child: IconButton(
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back,
-                  color: Color(0xFF383838),
-                  size: 25,
+                  color: const Color(0xFF383838),
+                  size: s(context, 25),
                 ),
               ),
             ),
 
             // Center illustration and text
-        Transform.translate(
-          offset: const Offset(0, -110),
-           child:  Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      "assets/images/finalSubmit.png",
-                      width: 303,
-                      height: 202,
-                      fit: BoxFit.contain,
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    const Text(
-                     "Your Documents are submitted\nsuccessfully",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF383838),
+            Transform.translate(
+              offset: Offset(0, -v(context, 110)),
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: s(context, 24),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        "assets/images/finalSubmit.png",
+                        width: s(context, 303),
+                        height: v(context, 202),
+                        fit: BoxFit.contain,
                       ),
-                    ),
 
-                    const SizedBox(height: 20),
+                      SizedBox(height: v(context, 15)),
 
-                    const Text(
-                      "Waiting for Approval",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF999999),
+                      Text(
+                        "Your Documents are submitted\nsuccessfully",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: s(context, 18),
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF383838),
+                        ),
                       ),
-                    ),
-                  ],
+
+                      SizedBox(height: v(context, 20)),
+
+                      Text(
+                        "Waiting for Approval",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: s(context, 16),
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF999999),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-        ),
 
-            // Back to Login button - bottom
+            // Back to Login button
             Positioned(
-              left: 15,
-              right: 15,
-              bottom: 20,
+              left: s(context, 15),
+              right: s(context, 15),
+              bottom: v(context, 20),
               child: SizedBox(
-                height: 45,
+                height: v(context, 45),
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
@@ -92,13 +105,15 @@ class SubmitPageScreen extends StatelessWidget {
                     foregroundColor: Colors.white,
                     elevation: 2,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(
+                        s(context, 10),
+                      ),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     "BACK TO LOGIN",
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: s(context, 16),
                       fontWeight: FontWeight.w700,
                     ),
                   ),

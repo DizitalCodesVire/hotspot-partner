@@ -37,19 +37,30 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
 
   bool isSaving = false;
 
+  // RESPONSIVE HELPERS
+  double s(BuildContext context, double value) {
+    final width = MediaQuery.of(context).size.width;
+    return value * (width / 411).clamp(0.85, 1.25);
+  }
+
+  double v(BuildContext context, double value) {
+    final height = MediaQuery.of(context).size.height;
+    return value * (height / 890).clamp(0.80, 1.20);
+  }
+
   // PAN FORMAT: ABCDE1234F
   bool isValidPAN(String value) {
     return RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$')
         .hasMatch(value.trim().toUpperCase());
   }
 
-// ACCOUNT NUMBER: 9 TO 18 DIGITS
+  // ACCOUNT NUMBER: 9 TO 18 DIGITS
   bool isValidAccountNumber(String value) {
     return RegExp(r'^[0-9]{9,18}$')
         .hasMatch(value.trim());
   }
 
-// IFSC FORMAT: SBIN0001234
+  // IFSC FORMAT: SBIN0001234
   bool isValidIFSC(String value) {
     return RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$')
         .hasMatch(value.trim().toUpperCase());
@@ -99,11 +110,16 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         return Container(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 55),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.fromLTRB(
+            s(sheetContext, 20),
+            v(sheetContext, 20),
+            s(sheetContext, 20),
+            v(sheetContext, 55),
+          ),
+          decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(22),
+              top: Radius.circular(s(sheetContext, 22)),
             ),
           ),
           child: Column(
@@ -113,9 +129,9 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(sheetContext),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
-                      size: 25,
+                      size: s(sheetContext, 25),
                       color: Colors.black,
                     ),
                   ),
@@ -123,8 +139,8 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                     child: Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
+                      style: TextStyle(
+                        fontSize: s(sheetContext, 18),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -137,31 +153,43 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                       },
                     )
                   else
-                    const SizedBox(width: 25),
+                    SizedBox(width: s(sheetContext, 25)),
                 ],
               ),
-              const SizedBox(height: 15),
+              SizedBox(height: v(sheetContext, 15)),
               const Divider(),
-              const SizedBox(height: 8),
+              SizedBox(height: v(sheetContext, 8)),
               ListTile(
-                leading: const Icon(
-                  Icons.camera_alt_outlined,
-                  color: Color(0xFFF58220),
-                  size: 26,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: s(sheetContext, 16),
                 ),
-                title: const Text("Camera"),
+                leading: Icon(
+                  Icons.camera_alt_outlined,
+                  color: orange,
+                  size: s(sheetContext, 26),
+                ),
+                title: Text(
+                  "Camera",
+                  style: TextStyle(fontSize: s(sheetContext, 16)),
+                ),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   onPick(ImageSource.camera);
                 },
               ),
               ListTile(
-                leading: const Icon(
-                  Icons.photo_library_outlined,
-                  color: Color(0xFFF58220),
-                  size: 26,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: s(sheetContext, 16),
                 ),
-                title: const Text("Gallery"),
+                leading: Icon(
+                  Icons.photo_library_outlined,
+                  color: orange,
+                  size: s(sheetContext, 26),
+                ),
+                title: Text(
+                  "Gallery",
+                  style: TextStyle(fontSize: s(sheetContext, 16)),
+                ),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   onPick(ImageSource.gallery);
@@ -193,27 +221,27 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 16,
+          style: TextStyle(
+            fontSize: s(context, 16),
             color: Colors.black,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 5),
-        const Text(
+        SizedBox(height: v(context, 5)),
+        Text(
           "(Max file size 200kb)",
           style: TextStyle(
-            fontSize: 16,
+            fontSize: s(context, 16),
             color: Colors.black54,
             fontWeight: FontWeight.w400,
           ),
         ),
-        const SizedBox(height: 5),
+        SizedBox(height: v(context, 5)),
         SizedBox(
-          width: 50,
+          width: s(context, 50),
           child: Divider(
-            height: 3,
-            thickness: 3,
+            height: v(context, 3),
+            thickness: v(context, 3),
             color: orange,
           ),
         ),
@@ -230,38 +258,38 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
     TextCapitalization textCapitalization = TextCapitalization.none,
   }) {
     return SizedBox(
-      height: 45,
+      height: v(context, 45),
       child: TextField(
         controller: controller,
         obscureText: password,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
         textCapitalization: textCapitalization,
-        style: const TextStyle(fontSize: 14),
+        style: TextStyle(fontSize: s(context, 14)),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
-            fontSize: 14,
+          hintStyle: TextStyle(
+            fontSize: s(context, 14),
             color: Colors.black45,
           ),
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 5,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: s(context, 12),
+            vertical: v(context, 5),
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(s(context, 10)),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(s(context, 10)),
             borderSide: const BorderSide(
               color: Color(0xFFEAEAEA),
             ),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(s(context, 10)),
             borderSide: const BorderSide(
               color: orange,
               width: 1,
@@ -272,7 +300,7 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
     );
   }
 
-  // image controller
+  // IMAGE CONTROLLER
   Widget uploadBox({
     required File? image,
     required String title,
@@ -289,11 +317,11 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
         );
       },
       child: Container(
-        width: 60,
-        height: 60,
+        width: s(context, 60),
+        height: v(context, 60),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(s(context, 10)),
           border: Border.all(
             color: const Color(0xFFDADADA),
             style: BorderStyle.solid,
@@ -304,39 +332,39 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
           children: [
             if (image != null)
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(s(context, 10)),
                 child: Image.file(
                   image,
-                  width: 60,
-                  height: 60,
+                  width: s(context, 60),
+                  height: v(context, 60),
                   fit: BoxFit.cover,
                 ),
               ),
             if (image == null)
-              const Center(
+              Center(
                 child: Icon(
                   Icons.add_circle_outline,
                   color: orange,
-                  size: 25,
+                  size: s(context, 25),
                 ),
               ),
             if (image != null)
               Positioned(
-                top: -7,
-                right: -7,
+                top: -v(context, 7),
+                right: -s(context, 7),
                 child: GestureDetector(
                   onTap: onRemove,
                   child: Container(
-                    width: 21,
-                    height: 21,
+                    width: s(context, 21),
+                    height: v(context, 21),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
                       border: Border.all(color: orange),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
-                      size: 15,
+                      size: s(context, 15),
                       color: orange,
                     ),
                   ),
@@ -354,17 +382,16 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
     required TextEditingController controller,
     TextInputType keyboardType = TextInputType.text,
     bool password = false,
-
     List<TextInputFormatter>? inputFormatters,
     TextCapitalization textCapitalization = TextCapitalization.none,
   }) {
     return SizedBox(
-      height: 55,
+      height: v(context, 55),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
-            top: 7,
+            top: v(context, 7),
             left: 0,
             right: 0,
             bottom: 0,
@@ -373,28 +400,29 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
               controller: controller,
               keyboardType: keyboardType,
               password: password,
-
               inputFormatters: inputFormatters,
               textCapitalization: textCapitalization,
             ),
           ),
           Positioned(
-            left: 15,
+            left: s(context, 15),
             top: 0,
             child: Container(
-              height: 15,
-              padding: const EdgeInsets.symmetric(horizontal: 5),
+              height: v(context, 15),
+              padding: EdgeInsets.symmetric(
+                horizontal: s(context, 5),
+              ),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(s(context, 5)),
               ),
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: s(context, 14),
                   color: Colors.black,
                   height: 1,
                 ),
@@ -406,7 +434,7 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
     );
   }
 
-  Widget sectionGap() => const SizedBox(height: 20);
+  Widget sectionGap() => SizedBox(height: v(context, 20));
 
   // IMAGE COMPRESSION + BASE64 CONVERSION
   Future<String> convertImageToBase64(File? image) async {
@@ -493,7 +521,7 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
       return;
     }
 
-// ACCOUNT NUMBER VALIDATION
+    // ACCOUNT NUMBER VALIDATION
     if (!isValidAccountNumber(accountController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -503,7 +531,7 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
       return;
     }
 
-// IFSC VALIDATION
+    // IFSC VALIDATION
     if (!isValidIFSC(ifscController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -611,11 +639,13 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Documents saved, but Step 2 is not completed.'),
+                content: Text(
+                  'Documents saved, but Step 2 is not completed.',
+                ),
               ),
             );
           }
-        }else {
+        } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -659,23 +689,24 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
     return Scaffold(
       backgroundColor: pageBackground,
       appBar: AppBar(
+        toolbarHeight: v(context, 56),
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           padding: EdgeInsets.zero,
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back,
             color: Colors.black,
-            size: 25,
+            size: s(context, 25),
           ),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
-        title: const Text(
+        title: Text(
           "Store Documents",
           style: TextStyle(
-            fontSize: 16,
+            fontSize: s(context, 16),
             color: Colors.black,
             fontWeight: FontWeight.w600,
           ),
@@ -686,23 +717,34 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(15, 9, 15, 10),
+                padding: EdgeInsets.fromLTRB(
+                  s(context, 15),
+                  v(context, 9),
+                  s(context, 15),
+                  v(context, 10),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 10,),
-                    // Documentation banner
+                    SizedBox(height: v(context, 10)),
+
+                    // DOCUMENTATION BANNER
                     Container(
-                      height: 126,
+                      height: v(context, 126),
                       width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(15, 20, 0, 0),
+                      padding: EdgeInsets.fromLTRB(
+                        s(context, 15),
+                        v(context, 20),
+                        0,
+                        0,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF7DDC9),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(s(context, 10)),
                       ),
                       child: Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             flex: 6,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -711,20 +753,20 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                                 Text(
                                   "Restaurant Documentation",
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: s(context, 15),
                                     fontWeight: FontWeight.w600,
                                     color: Colors.black,
                                     height: 1.5,
-                                    letterSpacing: 1,
+                                    letterSpacing: s(context, 1),
                                   ),
                                 ),
-                                SizedBox(height: 5),
+                                SizedBox(height: v(context, 5)),
                                 Text(
                                   "you can fill and upload\n"
                                       "your documents for\n"
                                       "better result",
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: s(context, 15),
                                     fontWeight: FontWeight.w500,
                                     height: 1.25,
                                     color: Colors.black,
@@ -738,15 +780,15 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                             child: Stack(
                               children: [
                                 Positioned(
-                                  top: 5,
-                                  left: -10,
+                                  top: v(context, 5),
+                                  left: -s(context, 10),
                                   child: Image.asset(
-                              "assets/images/document.png",
-                              width: 181,
-                              height: 120,
-                              fit: BoxFit.contain,
-                            ),
-                                )
+                                    "assets/images/document.png",
+                                    width: s(context, 181),
+                                    height: v(context, 120),
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -755,14 +797,15 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                     ),
 
                     sectionGap(),
-                    // GST Number
+
+                    // GST NUMBER
                     documentTitle("GST Number"),
-                    const SizedBox(height: 15),
+                    SizedBox(height: v(context, 15)),
                     inputField(
                       hint: "Enter your GST number",
                       controller: gstController,
                     ),
-                    const SizedBox(height: 30),
+                    SizedBox(height: v(context, 30)),
                     uploadBox(
                       title: "GST Photo",
                       image: gstImage,
@@ -771,10 +814,12 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                         setState(() => gstImage = null);
                       },
                     ),
+
                     sectionGap(),
-                    // PAN Card Number
+
+                    // PAN CARD NUMBER
                     documentTitle("PAN Card Number"),
-                    const SizedBox(height: 15),
+                    SizedBox(height: v(context, 15)),
                     inputField(
                       hint: "Enter your PAN number",
                       controller: panController,
@@ -786,7 +831,7 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                       ],
                       textCapitalization: TextCapitalization.characters,
                     ),
-                    const SizedBox(height: 30),
+                    SizedBox(height: v(context, 30)),
                     uploadBox(
                       title: "PAN Photo",
                       image: panImage,
@@ -795,30 +840,32 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                         setState(() => panImage = null);
                       },
                     ),
+
                     sectionGap(),
-                    // Bank Account Details
+
+                    // BANK ACCOUNT DETAILS
                     documentTitle("Bank Account Details"),
-                    const SizedBox(height: 20),
+                    SizedBox(height: v(context, 20)),
                     bankField(
                       label: "Name",
                       hint: "Enter your name ..",
                       controller: nameController,
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: v(context, 22)),
                     bankField(
                       label: "Account Number",
                       hint: "Enter your account number ..",
                       controller: accountController,
                       keyboardType: TextInputType.number,
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: v(context, 22)),
                     bankField(
                       label: "Confirm Acc. Number",
                       hint: "Re-enter your account number ..",
                       controller: confirmAccountController,
                       keyboardType: TextInputType.number,
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: v(context, 22)),
                     bankField(
                       label: "IFSC Code",
                       hint: "Enter IFSC code ..",
@@ -831,19 +878,19 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                       ],
                       textCapitalization: TextCapitalization.characters,
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: v(context, 22)),
                     bankField(
                       label: "Bank Name",
                       hint: "Enter bank name ..",
                       controller: bankController,
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: v(context, 22)),
                     bankField(
                       label: "Bank Branch",
                       hint: "Enter bank branch ..",
                       controller: bankBranchController,
                     ),
-                    const SizedBox(height: 30),
+                    SizedBox(height: v(context, 30)),
                     uploadBox(
                       title: "Passbook Photo",
                       image: storeImage,
@@ -856,14 +903,20 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20,),
 
-            // Bottom NEXT button
+            SizedBox(height: v(context, 20)),
+
+            // BOTTOM NEXT BUTTON
             Padding(
-              padding: const EdgeInsets.fromLTRB(15, 12, 15, 12),
+              padding: EdgeInsets.fromLTRB(
+                s(context, 15),
+                v(context, 12),
+                s(context, 15),
+                v(context, 12),
+              ),
               child: SizedBox(
                 width: double.infinity,
-                height: 45,
+                height: v(context, 45),
                 child: ElevatedButton(
                   onPressed: isSaving ? null : saveDocuments,
                   style: ElevatedButton.styleFrom(
@@ -872,22 +925,22 @@ class _StoreDocumentsScreenState extends State<StoreDocumentsScreen> {
                     elevation: 2,
                     padding: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(s(context, 10)),
                     ),
                   ),
                   child: isSaving
-                      ? const SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(
+                      ? SizedBox(
+                    height: v(context, 22),
+                    width: s(context, 22),
+                    child: const CircularProgressIndicator(
                       color: Colors.white,
                       strokeWidth: 2,
                     ),
                   )
-                      : const Text(
+                      : Text(
                     "NEXT",
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: s(context, 16),
                       fontWeight: FontWeight.w700,
                     ),
                   ),

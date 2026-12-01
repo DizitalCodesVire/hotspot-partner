@@ -3,6 +3,7 @@ import 'package:fashion_partner/fashionPartFiles/newProduct1.dart';
 import 'package:fashion_partner/fashionPartFiles/offerAndCampaignScreen.dart';
 import 'package:fashion_partner/fashionPartFiles/orderManage.dart';
 import 'package:fashion_partner/fashionPartFiles/saleScreenPage.dart';
+import 'package:fashion_partner/fashionPartFiles/walletPage.dart';
 import 'package:flutter/material.dart';
 import 'managementInventory.dart';
 import 'productRetRefPage.dart';
@@ -544,7 +545,12 @@ class _HomePageScreenState extends State<HomePageScreen> {
       {
         'image': 'assets/images/wallet.png',
         'title': 'Wallet',
-        'onTap': () {},
+        'onTap': () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const WalletPage(),),
+          );
+        },
       },
     ];
 

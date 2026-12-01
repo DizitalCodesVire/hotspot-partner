@@ -21,11 +21,8 @@ class _UpdateStockPageState extends State<UpdateStockPage> {
 
   bool isAddStock = true;
 
-  final TextEditingController quantityController =
-  TextEditingController();
-
-  final TextEditingController reasonController =
-  TextEditingController(text: 'Stock Replacement');
+  final TextEditingController quantityController = TextEditingController();
+  final TextEditingController reasonController = TextEditingController(text: 'Stock Replacement');
 
   @override
   void dispose() {

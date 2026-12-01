@@ -21,10 +21,21 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
   static const Color textColor = Color(0xFF383838);
   static const Color grey = Color(0xFFCCCCCC);
 
+  // Responsive helpers
+  double s(BuildContext context, double value) {
+    final double width = MediaQuery.of(context).size.width;
+    return value * (width / 411).clamp(0.85, 1.25);
+  }
+
+  double v(BuildContext context, double value) {
+    final double height = MediaQuery.of(context).size.height;
+    return value * (height / 890).clamp(0.80, 1.20);
+  }
+
   int currentStep = 1;
   int? selectedStep = 0;
 
-// Track all 4 completed steps
+  // Track all 4 completed steps
   final List<bool> completedSteps = [
     false,
     false,
@@ -180,33 +191,35 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
             return FractionallySizedBox(
               heightFactor: 0.86,
               child: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(20),
+                    top: Radius.circular(s(context, 20)),
                   ),
                 ),
                 child: SafeArea(
                   top: false,
                   child: Column(
                     children: [
-                      const SizedBox(height: 8),
+                      SizedBox(height: v(context, 8)),
 
                       Container(
-                        width: 80,
-                        height: 5,
+                        width: s(context, 80),
+                        height: v(context, 5),
                         decoration: BoxDecoration(
                           color: Colors.black26,
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: BorderRadius.circular(
+                            s(context, 5),
+                          ),
                         ),
                       ),
 
-                      const Padding(
-                        padding: EdgeInsets.all(16),
+                      Padding(
+                        padding: EdgeInsets.all(s(context, 16)),
                         child: Text(
                           "Partner Contract",
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: s(context, 18),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -215,22 +228,22 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                       // API CONTRACT CONTENT
                       Expanded(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: s(context, 12),
                           ),
                           child: Column(
                             children: contractTexts.map((contract) {
                               return Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: 24,
+                                padding: EdgeInsets.only(
+                                  bottom: v(context, 24),
                                 ),
                                 child: Text(
                                   contract,
-                                  style: const TextStyle(
-                                    fontSize: 15,
+                                  style: TextStyle(
+                                    fontSize: s(context, 15),
                                     fontWeight: FontWeight.w400,
                                     height: 1.5,
-                                    color: Color(0xFF666666),
+                                    color: const Color(0xFF666666),
                                   ),
                                 ),
                               );
@@ -238,6 +251,7 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                           ),
                         ),
                       ),
+
                       // FIRST CHECKBOX
                       Row(
                         children: [
@@ -250,7 +264,8 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                               });
 
                               if (agreeTerms && agreePrivacy) {
-                                final accepted = await acceptPartnerContract();
+                                final accepted =
+                                await acceptPartnerContract();
 
                                 if (accepted && sheetContext.mounted) {
                                   Navigator.pop(sheetContext, true);
@@ -258,18 +273,19 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                               }
                             },
                           ),
-                          const SizedBox(width: 15),
-                          const Expanded(
+                          SizedBox(width: s(context, 15)),
+                          Expanded(
                             child: Text(
                               "Agree with terms & Conditions",
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: s(context, 15),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
                         ],
                       ),
+
                       // SECOND CHECKBOX
                       Row(
                         children: [
@@ -282,7 +298,8 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                               });
 
                               if (agreeTerms && agreePrivacy) {
-                                final accepted = await acceptPartnerContract();
+                                final accepted =
+                                await acceptPartnerContract();
 
                                 if (accepted && sheetContext.mounted) {
                                   Navigator.pop(sheetContext, true);
@@ -290,19 +307,20 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                               }
                             },
                           ),
-                          const SizedBox(width: 15),
-                          const Expanded(
+                          SizedBox(width: s(context, 15)),
+                          Expanded(
                             child: Text(
                               "Agree with Privacy Policy",
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: s(context, 15),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 15),
+
+                      SizedBox(height: v(context, 15)),
                     ],
                   ),
                 ),
@@ -315,7 +333,6 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
   }
 
   Future<void> openStep(int index) async {
-
     if (index > 0 && !completedSteps[index - 1]) {
       return;
     }
@@ -367,8 +384,8 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
 
   Widget _buildProceedButton(int index) {
     return SizedBox(
-      width: 170,
-      height: 45,
+      width: s(context, 170),
+      height: v(context, 45),
       child: ElevatedButton(
         onPressed: () => openStep(index),
         style: ElevatedButton.styleFrom(
@@ -377,18 +394,23 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
               : const Color(0xFFCCCCCC),
           foregroundColor: Colors.white,
           elevation: 2,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(
+            horizontal: s(context, 16),
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(s(context, 9)),
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            Text('Proceed', style: TextStyle(fontSize: 16)),
+          children: [
+            Text(
+              'Proceed',
+              style: TextStyle(fontSize: s(context, 16)),
+            ),
             Icon(
               Icons.chevron_right,
-              size: 25,
+              size: s(context, 25),
               color: Colors.white70,
             ),
           ],
@@ -406,19 +428,19 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
-        toolbarHeight: 52,
+        toolbarHeight: v(context, 52),
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back,
             color: textColor,
-            size: 25,
+            size: s(context, 25),
           ),
         ),
-        title: const Text(
+        title: Text(
           "Store Information",
           style: TextStyle(
-            fontSize: 17,
+            fontSize: s(context, 17),
             fontWeight: FontWeight.w600,
             color: textColor,
           ),
@@ -434,70 +456,71 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-
                     SizedBox(
-                        height: 164,
-                        width: double.infinity,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            // Background image
-                            Image.asset(
-                              "assets/images/backImage.png",
-                              fit: BoxFit.cover,
-                            ),
+                      height: v(context, 164),
+                      width: double.infinity,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // Background image
+                          Image.asset(
+                            "assets/images/backImage.png",
+                            fit: BoxFit.cover,
+                          ),
 
-                            // Gradient overlay
-                            Container(
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color(0x66FBE6D3),
-                                    Color(0xCCF2F2F2),
-                                  ],
+                          // Gradient overlay
+                          Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0x66FBE6D3),
+                                  Color(0xCCF2F2F2),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // Oval behind illustration
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Container(
+                              width: s(context, 219),
+                              height: v(context, 66),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFE8D1),
+                                borderRadius: const BorderRadius.all(
+                                  Radius.elliptical(100, 50),
                                 ),
                               ),
                             ),
+                          ),
 
-                            // Oval behind illustration
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Container(
-                                width: 219,
-                                height: 66,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFE8D1),
-                                  borderRadius: BorderRadius.all(
-                                    Radius.elliptical(100, 50),
-                                  ),
-                                ),
-                              ),
+                          // Store illustration on top
+                          Center(
+                            child: Image.asset(
+                              "assets/images/store.png",
+                              width: s(context, 139),
+                              height: v(context, 130),
+                              fit: BoxFit.contain,
                             ),
-
-                            // Store illustration on top
-                            Center(
-                              child: Image.asset(
-                                "assets/images/store.png",
-                                width: 139,
-                                height: 130,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ],
-                        )
+                          ),
+                        ],
+                      ),
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: v(context, 10)),
 
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: s(context, 20),
+                      ),
                       child: Text(
                         "Add information & finish\nonboarding you",
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: s(context, 17),
                           fontWeight: FontWeight.w700,
                           height: 1.3,
                           color: textColor,
@@ -505,37 +528,41 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: v(context, 10)),
 
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: s(context, 16),
+                      ),
                       child: Text(
                         "Lorem ipsum dolor site amet dummy para",
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF888888),
+                          fontSize: s(context, 14),
+                          color: const Color(0xFF888888),
                           fontWeight: FontWeight.w400,
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: v(context, 10)),
 
                     SizedBox(
-                      width: 50,
+                      width: s(context, 50),
                       child: Divider(
-                        height: 3,
-                        thickness: 3,
+                        height: v(context, 3),
+                        thickness: v(context, 3),
                         color: orange,
                       ),
                     ),
 
-                    const SizedBox(height: 25),
+                    SizedBox(height: v(context, 25)),
 
                     // Step timeline and cards
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: s(context, 16),
+                      ),
                       child: Column(
                         children: List.generate(
                           steps.length,
@@ -544,29 +571,29 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 26),
+                    SizedBox(height: v(context, 26)),
 
                     // FAQs
                     GestureDetector(
                       onTap: () {
                         // Open FAQs screen
                       },
-                      child: const Text.rich(
+                      child: Text.rich(
                         TextSpan(
                           children: [
                             TextSpan(
                               text: "If You need any help ",
                               style: TextStyle(
-                                color: Color(0xFF666666),
-                                fontSize: 14,
+                                color: const Color(0xFF666666),
+                                fontSize: s(context, 14),
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
                             TextSpan(
                               text: "FAQs",
                               style: TextStyle(
-                                color: Color(0xFFFF6D00),
-                                fontSize: 14,
+                                color: const Color(0xFFFF6D00),
+                                fontSize: s(context, 14),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -574,7 +601,8 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+
+                    SizedBox(height: v(context, 24)),
                   ],
                 ),
               ),
@@ -582,17 +610,23 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
 
             // Bottom submit button
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 13, 22),
+              padding: EdgeInsets.fromLTRB(
+                s(context, 16),
+                v(context, 8),
+                s(context, 13),
+                v(context, 22),
+              ),
               child: SizedBox(
                 width: double.infinity,
-                height: 45,
+                height: v(context, 45),
                 child: ElevatedButton(
                   onPressed: currentStep > steps.length
                       ? () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const SubmitPageScreen(),
+                        builder: (context) =>
+                        const SubmitPageScreen(),
                       ),
                     );
                   }
@@ -603,13 +637,13 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
                     elevation: 3,
                     shadowColor: Colors.black26,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(s(context, 10)),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     "SUBMIT",
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: s(context, 16),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -633,35 +667,34 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
         children: [
           // Timeline
           SizedBox(
-            width: 28,
+            width: s(context, 28),
             child: Column(
               children: [
-                const SizedBox(height: 1),
+                SizedBox(height: v(context, 1)),
+
                 // Square for each card
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: s(context, 8),
+                  height: v(context, 8),
                   color: (index == 0 || index < currentStep)
                       ? orange
                       : grey,
                 ),
+
                 // Connecting line
                 Expanded(
                   child: Container(
-                    width: 2,
-                    color: index < currentStep
-                        ? orange
-                        : grey,
+                    width: s(context, 2),
+                    color: index < currentStep ? orange : grey,
                   ),
                 ),
+
                 // Extra 5th square
                 if (isLast)
                   Container(
-                    width: 10,
-                    height: 10,
-                    color: currentStep >= steps.length
-                        ? orange
-                        : grey,
+                    width: s(context, 10),
+                    height: v(context, 10),
+                    color: currentStep >= steps.length ? orange : grey,
                   ),
               ],
             ),
@@ -670,36 +703,41 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
           // Step card
           Expanded(
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(s(context, 10)),
               onTap: () {
                 setState(() {
                   selectedStep = index;
                 });
               },
               child: Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
+                margin: EdgeInsets.only(bottom: v(context, 10)),
+                padding: EdgeInsets.fromLTRB(
+                  s(context, 15),
+                  v(context, 10),
+                  s(context, 15),
+                  v(context, 10),
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(s(context, 10)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Step ${index + 1}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Color(0xFF999999),
+                      style: TextStyle(
+                        fontSize: s(context, 16),
+                        color: const Color(0xFF999999),
                       ),
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: v(context, 10)),
 
                     Text(
                       steps[index],
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: s(context, 16),
                         fontWeight: FontWeight.w500,
                         color: textColor,
                       ),
@@ -707,19 +745,19 @@ class _StoreInformationScreenState extends State<StoreInformationScreen> {
 
                     // Existing first-step description
                     if (index == 0) ...[
-                      const SizedBox(height: 10),
-                      const Text(
+                      SizedBox(height: v(context, 10)),
+                      Text(
                         "Location, Owner",
                         style: TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF999999),
+                          fontSize: s(context, 16),
+                          color: const Color(0xFF999999),
                         ),
                       ),
                     ],
 
                     // Selected card par hi Proceed button
                     if (selectedStep == index) ...[
-                      const SizedBox(height: 10),
+                      SizedBox(height: v(context, 10)),
                       _buildProceedButton(index),
                     ],
                   ],
