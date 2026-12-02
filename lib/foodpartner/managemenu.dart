@@ -27,7 +27,8 @@ class ManageMenuScreen extends StatefulWidget {
   });
 
   @override
-  State<ManageMenuScreen> createState() => _ManageMenuScreenState();
+  State<ManageMenuScreen> createState() =>
+      _ManageMenuScreenState();
 }
 
 class _ManageMenuScreenState extends State<ManageMenuScreen> {
@@ -49,13 +50,6 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
 
       child: Scaffold(
         backgroundColor: kBackground,
-
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
-
-        ),
         drawer: widget.drawer,
 
         body: SafeArea(
@@ -185,7 +179,10 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
     );
   }
 
+  // ======================================================
   // HEADER
+  // ======================================================
+
   Widget _buildHeader(
       BuildContext context,
       double s,
@@ -303,7 +300,10 @@ class _ManageMenuScreenState extends State<ManageMenuScreen> {
     );
   }
 
+  // ======================================================
   // RESTAURANT CARD
+  // ======================================================
+
   Widget _buildRestaurantCard(double s) {
 
     return Container(

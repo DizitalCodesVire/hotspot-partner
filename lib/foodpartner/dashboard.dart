@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../user_provider2.dart';
+
+import '../user_provider.dart';
 import 'managemenu.dart';
 import 'login.dart';
-
+// ============================================================
 // 1. COLORS + DESIGN WIDTH
+// ============================================================
 const Color kDashOrange = Color(0xFFFF5A00);
 const Color kDashOrangeLight = Color(0xFFFF8A1F);
 const Color kDashYellow = Color(0xFFFFD21F);
@@ -13,19 +15,25 @@ const Color kDashText = Color(0xFF17182B);
 const Color kDashGreen = Color(0xFF1FA84F);
 const Color kDashPeach = Color(0xFFFDEFE2);
 const Color kNavText = Color(0xFF0B0E26);
-
+// Image 738px width pe bani hai. Sab size isi ke hisaab se hain.
+// Poora UI chhota/bada karna ho to sirf ye number badlo.
 const double kDesignWidth = 738;
+
+// Pizza Hub card orange header ke upar kitna chadha hua dikhe.
+// Kam karoge to gradient zyada dikhega, zyada karoge to card ke peeche chhup jayega.
 const double kCardOverlap = 30;
 
+// ============================================================
 // 2. DASHBOARD SCREEN
-class DashboardScreen2 extends StatefulWidget {
-  const DashboardScreen2({super.key});
+// ============================================================
+class EatDashboardScreen extends StatefulWidget {
+  const EatDashboardScreen({super.key});
 
   @override
-  State<DashboardScreen2> createState() => _DashboardScreen2State();
+  State<EatDashboardScreen> createState() => _EatDashboardScreenState();
 }
 
-class _DashboardScreen2State extends State<DashboardScreen2> {
+class _EatDashboardScreenState extends State<EatDashboardScreen> {
   int currentTab = 0; // 0 = Dashboard
 
   @override
@@ -49,15 +57,20 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ----------------------------------------------------------
+  // Poora scroll hone wala page: upar se neeche order mein
+  // ----------------------------------------------------------
   Widget _buildBody(double s) {
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: 162 * s),
       child: Column(
         children: [
-          _buildTopSection(s),
+          _buildTopSection(s), // sirf orange header
 
+          // Pizza Hub card: ab alag section hai (header se bahar).
+          // Overlap kCardOverlap se control hota hai (upar top me likha hai).
           SizedBox(
-            height: (145 - kCardOverlap + 11) * s,
+            height: (145 - kCardOverlap + 11) * s, // card height - overlap + neeche ka gap
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -78,6 +91,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
           ),
           SizedBox(height: 25 * s),
 
+          // Banner (thoda wide hai, isliye padding 14)
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 25 * s),
             child: _buildBanner(s),
@@ -105,8 +119,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
-
-  // 3. IMAGE HELPER
+  // ============================================================
+  // 3. IMAGE HELPER (image na mile to grey icon dikhega)
+  // ============================================================
   Widget _img(String name, double w, double h, {BoxFit fit = BoxFit.contain}) {
     return Image.asset(
       'assets/images2/$name.png',
@@ -123,10 +138,12 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 4. TOP SECTION (orange header + restaurant card)
+  // ============================================================
   Widget _buildTopSection(double s) {
     final double topPad = MediaQuery.of(context).padding.top;
-    final double cardTop = topPad + 117 * s;
+    final double cardTop = topPad + 117 * s; // header ka hissa card ke peeche tak
 
     return SizedBox(
       height: cardTop + kCardOverlap * s, // header ki height
@@ -138,7 +155,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
             width: double.infinity,
             clipBehavior: Clip.hardEdge,
             decoration: const BoxDecoration(
-
+              // Header: image wala orange (left se right)
               gradient: LinearGradient(
                 colors: [Color(0xFFFF5A00), Color(0xFFFF7A00)],
                 begin: Alignment.centerLeft,
@@ -147,7 +164,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
             ),
             child: Stack(
               children: [
-
+                // halke gol shapes (decoration)
                 Positioned(
                   top: -110 * s,
                   left: -60 * s,
@@ -183,7 +200,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
             right: 30 * s,
             child: Row(
               children: [
-                // Menu icon
+                // Menu icon (drawer kholta hai)
                 Builder(
                   builder: (context) => GestureDetector(
                     onTap: () => Scaffold.of(context).openDrawer(),
@@ -302,13 +319,15 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
       height: height,
       padding: EdgeInsets.symmetric(horizontal: 34 * s),
       decoration: BoxDecoration(
-
+        // Pizza Hub card: upar light orange -> neeche white
+        // (neeche white hone se ye 4 cards ke white background me mix ho jata hai)
         gradient: const LinearGradient(
           colors: [Color(0xFFFFD6B0), Colors.white],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
         borderRadius: BorderRadius.circular(50 * s),
+        // border aur shadow hata diye (card ke neeche line wahi se aa rahi thi)
       ),
       child: Row(
         children: [
@@ -328,6 +347,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
           ),
           SizedBox(width: 24 * s),
 
+          // Naam, ID, location
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -404,7 +424,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 5. STATS ROW (4 cards)
+  // ============================================================
   Widget _buildStatsRow(double s) {
     return Row(
       children: [
@@ -466,6 +488,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
               ),
             ),
 
+            // Neeche ka chhota text (rating me grey, baaki me green + arrow)
             isRating
                 ? Text(
               bottom,
@@ -492,7 +515,10 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 6. BANNER (Grow Your Business)
+  // ============================================================
+
   Widget _buildBanner(double s) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(22 * s),
@@ -502,6 +528,8 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
         child: Stack(
           children: [
             // ---------- BACKGROUND IMAGE ----------
+            // Poore banner me image failegi.
+            // alignment: centerRight => pizza hamesha pura dikhega
             Positioned.fill(
               child: Image.asset(
                 'assets/images2/pizzabanner.png',
@@ -510,7 +538,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
               ),
             ),
 
-            // ---------- LEFT SIDE TEXT----------
+            // ---------- LEFT SIDE TEXT (image ke upar) ----------
             Positioned(
               left: 30 * s,
               top: 24 * s,
@@ -614,7 +642,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 7. LIVE ORDERS (title + card)
+  // ============================================================
   Widget _buildLiveOrdersTitle(double s) {
     return Row(
       children: [
@@ -748,7 +778,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 8. QUICK GRID (4 + 4)
+  // ============================================================
   Widget _buildQuickGrid(double s) {
     return Column(
       children: [
@@ -815,7 +847,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 9. ORDER TREND + TOP SELLING ITEMS
+  // ============================================================
   Widget _buildTrendAndTop(double s) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -880,7 +914,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
                           borderRadius: BorderRadius.circular(5 * s),
                         ),
                       ),
-
+                      // Sat ke upar "248" tag
                       if (isSat)
                         Positioned(
                           top: -35 * s,
@@ -995,17 +1029,20 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 10. BOTTOM NAVIGATION
+  // ============================================================
   Widget _buildBottomNav(double s) {
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.14,
+      height: 170 * s,
       child: Stack(
         children: [
-
+          // White bar (beech me ubhaar + shadow)
           Positioned.fill(
             child: CustomPaint(painter: _NavBarPainter(s)),
           ),
 
+          // Chaar tabs
           Positioned(
             top: 0,
             left: 0,
@@ -1050,6 +1087,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
                         ),
                       ],
                     ),
+                    // Plus: do moti rounded patti
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -1132,7 +1170,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ============================================================
   // 11. DRAWER (naya design) - design 162px width pe bana hai
+  // ============================================================
   Widget _buildDrawer(Size size) {
     final double dw = size.width * 0.78; // drawer ki width (screen ka 90%)
     final double d = dw / 162; // drawer ka scale
@@ -1188,19 +1228,20 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
                 right: 11 * d,
                 child: Row(
                   children: [
+                    // Gol photo (white border + ubhra hua shadow)
                     Container(
                       width: 28 * d,
                       height: 28 * d,
-                      padding: EdgeInsets.all(1.5 * d),
+                      padding: EdgeInsets.all(1.5 * d), // white border ki motai
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white,
+                        color: Colors.white, // ye white border banata hai
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.25),
-                            blurRadius: 5 * d,
+                            blurRadius: 5 * d, // shadow kitna phailega
                             spreadRadius: 0.5 * d,
-                            offset: Offset(0, 2 * d),
+                            offset: Offset(0, 2 * d), // shadow neeche ki taraf
                           ),
                         ],
                       ),
@@ -1211,6 +1252,7 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
                     ),
                     SizedBox(width: 7 * d),
 
+                    // Naam + number
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1286,7 +1328,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
+  // ----------------------------------------------------------
   // Orange part ki ek row (white icon + white text)
+  // ----------------------------------------------------------
   Widget _menuItem(double d, IconData icon, String title,
       {VoidCallback? onTap}) {
     return GestureDetector(
@@ -1315,7 +1359,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     );
   }
 
-  // Logout
+  // ----------------------------------------------------------
+  // Logout (pehle wala hi logic, bas alag function me rakha hai)
+  // ----------------------------------------------------------
   Future<void> _handleLogout() async {
     final userProvider = context.read<UserProvider>();
 
@@ -1339,7 +1385,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
     }
   }
 
-  // 12. CARD DECORATION
+  // ============================================================
+  // 12. CARD DECORATION (border + halka shadow - sab cards me same)
+  // ============================================================
   BoxDecoration _cardDecoration(double s,
       {required Color color, required double radius}) {
     return BoxDecoration(
@@ -1357,7 +1405,9 @@ class _DashboardScreen2State extends State<DashboardScreen2> {
   }
 }
 
-// BOTTOM NAV BAR ka shape
+// ============================================================
+// BOTTOM NAV BAR ka shape (beech me ubhaar + shadow)
+// ============================================================
 class _NavBarPainter extends CustomPainter {
   final double s;
   _NavBarPainter(this.s);
@@ -1377,6 +1427,7 @@ class _NavBarPainter extends CustomPainter {
       ..lineTo(0, size.height)
       ..close();
 
+    // halka shadow
     canvas.drawPath(
       path.shift(Offset(0, -2 * s)),
       Paint()
@@ -1384,6 +1435,7 @@ class _NavBarPainter extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * s),
     );
 
+    // white bar
     canvas.drawPath(path, Paint()..color = Colors.white);
   }
 
@@ -1391,7 +1443,9 @@ class _NavBarPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// DRAWER ke orange part ka shape
+// ============================================================
+// DRAWER ke orange part ka shape (upar left curve + tirchi line + right curve)
+// ============================================================
 class _DrawerOrangeClipper extends CustomClipper<Path> {
   final double d;
   _DrawerOrangeClipper(this.d);
@@ -1403,10 +1457,19 @@ class _DrawerOrangeClipper extends CustomClipper<Path> {
 
     final Path path = Path();
 
+    // Left side se start (thoda neeche)
     path.moveTo(0, 72 * d);
+
+    // Left upar ka gol curve
     path.cubicTo(0, 55 * d, 18 * d, 35 * d, 30 * d, 31 * d);
+
+    // Tirchi line (upar ki taraf)
     path.lineTo(120 * d, 3 * d);
+
+    // Right upar ka gol curve
     path.cubicTo(140 * d, 0, w, 6 * d, w, 28 * d);
+
+    // Neeche ke corners band karo
     path.lineTo(w, h);
     path.lineTo(0, h);
     path.close();

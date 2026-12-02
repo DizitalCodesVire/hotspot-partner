@@ -416,7 +416,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => DashboardScreen2(),
+                                        builder: (context) => EatDashboardScreen(),
                                       ),
                                     );
                                     break;

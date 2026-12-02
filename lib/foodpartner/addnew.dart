@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'quantitypricing.dart';
 import 'package:provider/provider.dart';
-import '../user_provider2.dart';
+import '../user_provider.dart';
 // ============================================================
 // COLORS (yahin se saare colors change kar sakte ho)
 // ============================================================

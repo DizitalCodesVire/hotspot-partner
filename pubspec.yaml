@@ -29,6 +29,7 @@ dependencies:
   # Added from food_partner
   firebase_messaging: ^17.1.0
   shared_preferences: ^2.5.3
+  file_picker: ^13.4.1
 
 dev_dependencies:
   flutter_test:

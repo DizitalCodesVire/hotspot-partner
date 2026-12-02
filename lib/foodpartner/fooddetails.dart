@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../user_provider2.dart';
+import '../user_provider.dart';
 import 'customization.dart' hide kOrange, kText, kSubText, kBorder;
 import 'category.dart';
 // ============================================================

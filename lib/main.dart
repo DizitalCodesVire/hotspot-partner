@@ -7,24 +7,24 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (context) => UserProvider(),
-      child: const FashionPartner(),
+      child: const MyApp(),
     ),
   );
 }
 
-class FashionPartner extends StatelessWidget {
-  const FashionPartner({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Fashion Partner',
+      title: 'Partner App',
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: Colors.white,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.white,
+          seedColor: const Color(0xFFF58220),
         ),
       ),
       home: const StartPageScreen(),

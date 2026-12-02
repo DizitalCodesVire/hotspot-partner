@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'login.dart';
+import 'registration.dart';
 // ============================================================
 // 1. DATA MODEL
 // ============================================================
@@ -256,7 +257,12 @@ class _SignupScreenState extends State<SignupScreen> {
                   child: SizedBox(
                     height: 26 * s,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const Registration()),
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: kOrange,
                         foregroundColor: Colors.white,

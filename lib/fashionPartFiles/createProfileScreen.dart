@@ -261,27 +261,68 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
     final password = passwordController.text;
     final confirmPassword = confirmPasswordController.text;
 
-    // Name validation
+    // NAME VALIDATION
     if (name.isEmpty) {
       showMessage('Please enter your name');
       return;
     }
 
-    // Mobile number validation
+    if (name.length < 2 || name.length > 50) {
+      showMessage('Name must be between 2 and 50 characters');
+      return;
+    }
+
+    if (RegExp(r'\d').hasMatch(name)) {
+      showMessage('Name should not contain numbers');
+      return;
+    }
+
+// MOBILE VALIDATION
     if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
       showMessage('Please enter a valid 10-digit mobile number');
       return;
     }
 
-    // Email validation
+// EMAIL VALIDATION
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       showMessage('Please enter a valid email address');
       return;
     }
 
-    // Password validation
-    if (password.isEmpty || confirmPassword.isEmpty) {
-      showMessage('Please enter both passwords');
+// PASSWORD VALIDATION
+    if (password.isEmpty) {
+      showMessage('Please enter your password');
+      return;
+    }
+
+    if (password.length < 8) {
+      showMessage('Password must contain at least 8 characters');
+      return;
+    }
+
+    if (!RegExp(r'[A-Z]').hasMatch(password)) {
+      showMessage('Password must contain an uppercase letter');
+      return;
+    }
+
+    if (!RegExp(r'[a-z]').hasMatch(password)) {
+      showMessage('Password must contain a lowercase letter');
+      return;
+    }
+
+    if (!RegExp(r'[0-9]').hasMatch(password)) {
+      showMessage('Password must contain a number');
+      return;
+    }
+
+    if (!RegExp(r'[@#$!%^&*]').hasMatch(password)) {
+      showMessage('Password must contain a special character');
+      return;
+    }
+
+// CONFIRM PASSWORD
+    if (confirmPassword.isEmpty) {
+      showMessage('Please confirm your password');
       return;
     }
 
@@ -290,13 +331,13 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
       return;
     }
 
-    // Profile ID validation
+// PROFILE ID VALIDATION
     if (widget.profileId <= 0) {
       showMessage('Invalid profile ID. Please sign up again.');
       return;
     }
 
-    // Token validation
+// TOKEN VALIDATION
     if (widget.bearerToken.trim().isEmpty) {
       showMessage(
         'Authentication token is missing. Please sign in again.',
@@ -437,6 +478,47 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
+    );
+  }
+
+  void showFieldInfo(String title, String message) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(s(16)),
+          ),
+          title: Text(
+            title,
+            style: TextStyle(
+              fontSize: s(18),
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF333333),
+            ),
+          ),
+          content: Text(
+            message,
+            style: TextStyle(
+              fontSize: s(14),
+              height: 1.6,
+              color: const Color(0xFF666666),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(
+                "Got it",
+                style: TextStyle(
+                  color: orange,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -615,6 +697,18 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             decoration: InputDecoration(
                               hintText: "Enter Your Name",
                               prefixIcon: Icon(Icons.person),
+                              suffixIcon: IconButton(
+                                icon: const Icon(Icons.info_outline, color: Colors.grey),
+                                onPressed: () {
+                                  showFieldInfo(
+                                    "Name Information",
+                                    "Enter your full name.\n\n"
+                                        "• Minimum 2 characters\n"
+                                        "• Maximum 50 characters\n"
+                                        "• Avoid entering numbers.",
+                                  );
+                                },
+                              ),
                               filled: true,
                               fillColor: Colors.white,
                               contentPadding:
@@ -648,6 +742,17 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             decoration: InputDecoration(
                               hintText: "Enter Mobile Number",
                               prefixIcon: Icon(Icons.smartphone_rounded),
+                              suffixIcon: IconButton(
+                                icon: const Icon(Icons.info_outline, color: Colors.grey),
+                                onPressed: () {
+                                  showFieldInfo(
+                                    "Mobile Number",
+                                    "Enter your 10-digit Indian mobile number.\n\n"
+                                        "• Must contain exactly 10 digits\n"
+                                        "• Number must start with 6, 7, 8 or 9.",
+                                  );
+                                },
+                              ),
                               filled: true,
                               fillColor: Colors.white,
                               counterText: "",
@@ -676,6 +781,17 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                             decoration: InputDecoration(
                               hintText: "Enter Email I'd",
                               prefixIcon: Icon(Icons.email_outlined),
+                              suffixIcon: IconButton(
+                                icon: const Icon(Icons.info_outline, color: Colors.grey),
+                                onPressed: () {
+                                  showFieldInfo(
+                                    "Email Information",
+                                    "Enter a valid email address.\n\n"
+                                        "Example: mansi@gmail.com\n\n"
+                                        "Make sure your email contains @ and a valid domain.",
+                                  );
+                                },
+                              ),
                               filled: true,
                               fillColor: Colors.white,
                               contentPadding:
@@ -732,18 +848,41 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                                   color: orange,
                                 ),
                               ),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  isPasswordVisible
-                                      ? Icons.visibility
-                                      : Icons.visibility_off,
-                                  color: Colors.grey,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    isPasswordVisible = !isPasswordVisible;
-                                  });
-                                },
+                              suffixIcon: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.info_outline,
+                                      color: Colors.grey,
+                                    ),
+                                    onPressed: () {
+                                      showFieldInfo(
+                                        "Password Requirements",
+                                        "Create a strong password using these rules:\n\n"
+                                            "• Minimum 8 characters\n"
+                                            "• At least 1 uppercase letter (A-Z)\n"
+                                            "• At least 1 lowercase letter (a-z)\n"
+                                            "• At least 1 number (0-9)\n"
+                                            "• At least 1 special character (@, #, \$, !)\n\n"
+                                            "Example: Mansi@123",
+                                      );
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: Icon(
+                                      isPasswordVisible
+                                          ? Icons.visibility
+                                          : Icons.visibility_off,
+                                      color: Colors.grey,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        isPasswordVisible = !isPasswordVisible;
+                                      });
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                           ),

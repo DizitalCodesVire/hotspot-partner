@@ -354,6 +354,69 @@ return 'data:$mimeType;base64,${base64Encode(bytes)}';
       },
     );
   }
+
+// RESTAURANT INFORMATION API
+
+  static Future<http.Response> restaurantInformationApi({
+    required String token,
+    required int restaurantId,
+    required String restaurantName,
+    required String contact,
+    required String password,
+    required String passwordConfirmation,
+    required String restaurantType,
+    required String owner,
+    required String email,
+    required String days,
+    required String openingTime,
+    required String closingTime,
+    required int state,
+    required int city,
+    required String latitude,
+    required String longitude,
+    required String restaurantAddress,
+    required String restaurantImage,
+    required String restaurantLogo,
+  }) async {
+    final url = Uri.parse(
+      'https://dizitalcodes.com/api/v1/restaurant-information',
+    );
+
+    final response = await http.post(
+      url,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'restaurant_id': restaurantId,
+        'role_id': 5,
+        'restaurent_name': restaurantName,
+        'contact': contact,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+        'home_status': 0, // 0->Restaurant, 1->Home Made, 2->Tiffin Service
+        'restaurant_type': '1', // 1->Main, 2->Branch
+        'state': state,
+        'city': city,
+        'owner': owner,
+        'emailid': email,
+        'days': days,
+        'opening_time': openingTime,
+        'closing_time': closingTime,
+        'latitude': latitude,
+        'longitude': longitude,
+        'restaurent_address': restaurantAddress,
+        'service_category': 'EATS',
+        'restaurant_image': restaurantImage,
+        'restaurant_logo': restaurantLogo,
+      }),
+    );
+
+    return response;
+  }
+
 // RESTAURANT LOGOUT API
   static Future<http.Response> restaurantLogoutApi({
     required String token,

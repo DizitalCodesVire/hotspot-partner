@@ -1,9 +1,11 @@
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
 import 'fooddetails.dart';
-import '../user_provider2.dart';
+import '../user_provider.dart';
 
 const Color kOrange = Color(0xFFFF7900);
 const Color kText = Color(0xFF242424);

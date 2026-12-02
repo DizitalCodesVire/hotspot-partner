@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dashboard.dart';
 import 'package:provider/provider.dart';
-import '../user_provider2.dart';
+import '../user_provider.dart';
 // ============================================================
 // 1. COLORS (ek jagah, taaki baar-baar change na karna pade)
 // ============================================================
@@ -381,7 +381,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => const DashboardScreen2(),
+                builder: (context) => const EatDashboardScreen(),
               ),
             );
           } else {

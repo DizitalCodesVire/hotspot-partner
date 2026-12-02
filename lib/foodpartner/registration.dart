@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'restaurentinformation.dart';
 // ---------------------------------------------------------
 // Colors - saare colors ek jagah
 // ---------------------------------------------------------
@@ -7,6 +7,12 @@ const Color orangeColor = Color(0xFFF08A24);
 const Color boxColor = Color(0xFFFEF0E6);
 const Color darkText = Color(0xFF222222);
 const Color greyText = Color(0xFF444444);
+
+// ---------------------------------------------------------
+// Font ko kitna badhana hai (sab fonts me ye add hoga)
+// 1 ki jagah 2 kar do to aur bada ho jayega
+// ---------------------------------------------------------
+const double extraSize = 1.5;
 
 class Registration extends StatelessWidget {
   const Registration({super.key});
@@ -31,21 +37,21 @@ class Registration extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           // left-right ka gap = screen ki chaudai ka 5%
-          padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+          padding: EdgeInsets.symmetric(horizontal: width * 0.07),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: height * 0.05),
+              SizedBox(height: height * 0.07),
 
               // 1. Heading
               buildHeading(width, height),
 
-              SizedBox(height: height * 0.035),
+              SizedBox(height: height * 0.045),
 
               // 2. Orange box (checklist)
               buildChecklistBox(width, height),
 
-              SizedBox(height: height * 0.035),
+              SizedBox(height: height * 0.038),
 
               // 3. Links
               buildLinks(width, height),
@@ -59,9 +65,10 @@ class Registration extends StatelessWidget {
               const Spacer(),
 
               // 5. Button
-              buildButton(width, height),
+              // 5. Button
+              buildButton(context, width, height),
 
-              SizedBox(height: height * 0.025),
+              SizedBox(height: height * 0.035),
             ],
           ),
         ),
@@ -80,7 +87,7 @@ class Registration extends StatelessWidget {
           Text(
             'Start your onboarding Process',
             style: TextStyle(
-              fontSize: width * 0.033,
+              fontSize: width * 0.035 + extraSize,
               color: greyText,
             ),
           ),
@@ -89,7 +96,7 @@ class Registration extends StatelessWidget {
             'Make your Restaurant Delivery- Ready in\n24 Hours',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: width * 0.036,
+              fontSize: width * 0.038 + extraSize,
               fontWeight: FontWeight.w700,
               color: darkText,
             ),
@@ -99,8 +106,8 @@ class Registration extends StatelessWidget {
             'Fast Track Your Growth with HotSpot\nAccelerator',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: width * 0.033,
-              fontWeight: FontWeight.w600,
+              fontSize: width * 0.036 + extraSize,
+              fontWeight: FontWeight.w700,
               color: orangeColor,
             ),
           ),
@@ -115,7 +122,7 @@ class Registration extends StatelessWidget {
   Widget buildChecklistBox(double width, double height) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(width * 0.04),
+      padding: EdgeInsets.all(width * 0.05),
       decoration: BoxDecoration(
         color: boxColor,
         borderRadius: BorderRadius.circular(width * 0.03),
@@ -134,20 +141,19 @@ class Registration extends StatelessWidget {
           Text(
             'Easy Form Filling Process',
             style: TextStyle(
-              fontSize: width * 0.033,
-              fontWeight: FontWeight.w700,
+              fontSize: width * 0.036 + extraSize,
+              fontWeight: FontWeight.w800,
               color: darkText,
             ),
           ),
-          SizedBox(height: height * 0.005),
+          SizedBox(height: height * 0.006),
           Text(
             'You can keep the Following hondy',
             style: TextStyle(
-              fontSize: width * 0.033,
+              fontSize: width * 0.032 + extraSize,
               color: greyText,
             ),
           ),
-          SizedBox(height: height * 0.01),
 
           // Chhoti orange line
           Container(
@@ -180,7 +186,7 @@ class Registration extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-              fontSize: width * 0.033,
+              fontSize: width * 0.034 + extraSize,
               color: greyText,
             ),
           ),
@@ -197,7 +203,7 @@ class Registration extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildOrangeLink('Click here to know more', width),
-        SizedBox(height: height * 0.015),
+        SizedBox(height: height * 0.007),
         buildOrangeLink('Subject to Terms & Conditions', width),
       ],
     );
@@ -211,7 +217,7 @@ class Registration extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: width * 0.028,
+          fontSize: width * 0.030 + extraSize,
           fontWeight: FontWeight.w600,
           color: orangeColor,
         ),
@@ -228,7 +234,7 @@ class Registration extends StatelessWidget {
         Text(
           'If You need any help ',
           style: TextStyle(
-            fontSize: width * 0.028,
+            fontSize: width * 0.028 + extraSize,
             color: greyText,
           ),
         ),
@@ -239,8 +245,8 @@ class Registration extends StatelessWidget {
           child: Text(
             'FAQs',
             style: TextStyle(
-              fontSize: width * 0.028,
-              fontWeight: FontWeight.w600,
+              fontSize: width * 0.030 + extraSize,
+              fontWeight: FontWeight.w700,
               color: orangeColor,
             ),
           ),
@@ -252,13 +258,16 @@ class Registration extends StatelessWidget {
   // ---------------------------------------------------------
   // 5. LET'S BEGIN button
   // ---------------------------------------------------------
-  Widget buildButton(double width, double height) {
+  Widget buildButton(BuildContext context, double width, double height) {
     return SizedBox(
       width: double.infinity,
       height: height * 0.06,
       child: ElevatedButton(
         onPressed: () {
-          // TODO: next page par jana
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const RestaurantInformation()),
+          );
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: orangeColor,
@@ -271,7 +280,7 @@ class Registration extends StatelessWidget {
         child: Text(
           'LET\'S BEGIN',
           style: TextStyle(
-            fontSize: width * 0.033,
+            fontSize: width * 0.035 + extraSize,
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
